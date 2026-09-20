@@ -1,0 +1,2 @@
+dataset,frames,episodes,tasks,action_dimensions,action_names,action_fps,state_dimensions,state_names,state_fps,average_episode_length,median_episode_length,episode_length_std,temporal_smoothness,action_diversity,trajectory_redundancy,num_cameras
+stanford_hydra_dataset,358234,570,3,7,"motor_0, motor_1, motor_2, motor_3, motor_4, motor_5, motor_6",10.0,8,"motor_0, motor_1, motor_2, motor_3, motor_4, motor_5, motor_6, motor_7",10.0,628.480701754386,600.0,140.87111790182237,0.03741149797447418,0.03540240013154975,0.6356463432312012,2
