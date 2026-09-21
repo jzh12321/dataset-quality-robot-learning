@@ -15,7 +15,6 @@
 
 # %%
 import json
-import sys
 from pathlib import Path
 
 import cv2
@@ -31,34 +30,9 @@ DATASET_REPO = "lerobot/stanford_hydra_dataset"
 
 DATASET_NAME = DATASET_REPO.split("/")[-1]
 
-DATASET_SLUG = DATASET_REPO.replace("/", "__")
 
-# Repo root, whether this file is run from the project root (VS Code's default
-# cwd for the interactive window) or from inside notebooks/.
-PROJECT_ROOT = Path.cwd()
-if PROJECT_ROOT.name == "notebooks":
-    PROJECT_ROOT = PROJECT_ROOT.parent
-
-# The metric implementations live in src/metrics/ so that this notebook and
-# scripts/02_characterize_data.py compute the same numbers.
-sys.path.insert(0, str(PROJECT_ROOT))
-from src.metrics import (  # noqa: E402
-    action_diversity,
-    temporal_smoothness,
-    trajectory_redundancy,
-)
-
-# Figures and derived metric tables are both tracked (small); see .gitignore.
-OUT_DIR = PROJECT_ROOT / "results" / "figures" / "eda" / DATASET_SLUG
-EPISODE_METRICS_DIR = (
-    PROJECT_ROOT / "results" / "characterization" / "episode_metrics" / DATASET_SLUG
-)
-DATASET_METRICS_DIR = (
-    PROJECT_ROOT / "results" / "characterization" / "dataset_metrics" / DATASET_SLUG
-)
-
-for _dir in (OUT_DIR, EPISODE_METRICS_DIR, DATASET_METRICS_DIR):
-    _dir.mkdir(parents=True, exist_ok=True)
+OUT_DIR = Path("./eda_outputs") / DATASET_REPO.replace("/", "__")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # %% [markdown]
 # ## Step 0: Discover every file, then load ALL data shards + metadata
@@ -269,12 +243,34 @@ if "episode_index" in df.columns and "action" in df.columns:
 # ## Custom dataset-quality metrics (from your project notes)
 # These turn qualitative ideas into numbers you can later feed into a
 # "predict performance from dataset characteristics" model.
-#
-# The implementations moved to src/metrics/ (imported in the config cell above)
-# so that this notebook and scripts/02_characterize_data.py cannot drift apart.
-# Add new metrics there, not here.
 
 # %%
+def temporal_smoothness(vecs: np.ndarray) -> float:
+    """Lower = smoother. Mean L2 distance between consecutive action/state vectors."""
+    diffs = np.diff(vecs, axis=0)
+    return float(np.mean(np.linalg.norm(diffs, axis=1)))
+
+def action_diversity(vecs: np.ndarray) -> float:
+    """Higher = more diverse. Mean per-dimension variance."""
+    return float(np.mean(np.var(vecs, axis=0)))
+
+def trajectory_redundancy(episode_vecs: list[np.ndarray]) -> float:
+    """
+    Higher = more redundant. Average cosine similarity between the
+    (resampled-to-equal-length) trajectories of a set of episodes.
+    """
+    if len(episode_vecs) < 2:
+        return float("nan")
+    target_len = min(len(v) for v in episode_vecs)
+    resampled = [v[np.linspace(0, len(v) - 1, target_len).astype(int)].flatten()
+                 for v in episode_vecs]
+    sims = []
+    for i in range(len(resampled)):
+        for j in range(i + 1, len(resampled)):
+            a, b = resampled[i], resampled[j]
+            sims.append(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-8))
+    return float(np.mean(sims))
+
 if "episode_index" in df.columns and "action" in df.columns:
     per_episode_metrics = []
     for ep_id, ep_df in df.groupby("episode_index"):
@@ -286,7 +282,7 @@ if "episode_index" in df.columns and "action" in df.columns:
             "action_diversity": action_diversity(vecs),
         })
     metrics_df = pd.DataFrame(per_episode_metrics)
-    metrics_df.to_csv(EPISODE_METRICS_DIR / "per_episode_metrics.csv", index=False)
+    metrics_df.to_csv(OUT_DIR / "per_episode_metrics.csv", index=False)
     print(metrics_df.describe())
 
     all_episode_vecs = [np.stack(g["action"].to_numpy()) for _, g in df.groupby("episode_index")]
@@ -325,7 +321,10 @@ def resolve_episode_video(episode_id: int, camera_key: str):
     filename = f"videos/{camera_key}/chunk-{chunk_idx:03d}/file-{file_idx:03d}.mp4"
     return filename, float(row[from_col]), float(row[to_col])
 # Visualize a trajectory by tracking a point in the camera image
-
+x = 181
+y = 88
+box_w = 41
+box_h = 31
 episode_id = 0
 camera_key = "observation.images.image"
 
@@ -403,8 +402,7 @@ def visualize_trajectory_on_frame(episode_id: int, camera_key: str, xy_cols=(0, 
 # e.g. "observation.images.image" or "observation.images.wrist_image"
 # visualize_trajectory_on_frame(episode_id=0, camera_key="observation.images.wrist_image")
 
-print("Done. Figures:", OUT_DIR)
-print("Per-episode metrics:", EPISODE_METRICS_DIR)
+print("Done. Check the eda_outputs folder for saved figures and per_episode_metrics.csv")
 
 # %% [markdown]
 # ## Step 7: Create a standardized dataset summary
@@ -580,7 +578,7 @@ print(dataset_summary.to_string(index=False))
 # Save the summary
 # -----------------------------
 
-summary_path = DATASET_METRICS_DIR / "dataset_summary.csv"
+summary_path = OUT_DIR / "dataset_summary.csv"
 
 dataset_summary.to_csv(
     summary_path,
@@ -706,13 +704,17 @@ cap.release()
 plt.tight_layout()
 plt.show()
 #%%
-print("x =", x)
-print("y =", y)
-print("box_w =", box_w)
-print("box_h =", box_h)
+# print("x =", x)
+# print("y =", y)
+# print("box_w =", box_w)
+# print("box_h =", box_h)
 
 
 #%%
+x = 181
+y = 88
+box_w = 41
+box_h = 31
 episode_id = 0
 camera_key = "observation.images.image"
 
@@ -763,7 +765,12 @@ else:
 
 # %%
 # Track the gripper using fast optical flow
-
+# Use your tuned green-box location
+x = 181
+y = 88
+box_w = 41
+box_h = 31
+    
 episode_id = 0
 camera_key = "observation.images.image"
 
@@ -787,11 +794,7 @@ if not ok:
     print("Could not read the first frame.")
 
 else:
-    # Use your tuned green-box location
-    x = 181
-    y = 88
-    box_w = 41
-    box_h = 31
+
 
     old_gray = cv2.cvtColor(first_frame, cv2.COLOR_BGR2GRAY)
 
@@ -968,42 +971,26 @@ plt.savefig(
 
 plt.show()
 
+#%%
+# Plot action dimensions 0, 1, and 2 over time for one demonstration
+episode = df[df["episode_index"] == df["episode_index"].iloc[0]].copy()
 
-# ============================================================
-# 3. ACTION DIMENSION 0 OVER TIME
-# ============================================================
+# Convert the action vectors into separate columns
+episode_actions = np.stack(episode["action"].to_numpy())
 
-# Action dimension 0 over time for one episode
+fig, axes = plt.subplots(3, 1, figsize=(10, 8), sharex=True)
 
-episode_id = 0
+for i in range(3):
+    axes[i].plot(episode["frame_index"], episode_actions[:, i])
+    axes[i].set_ylabel(f"Action {i}")
+    axes[i].set_title(f"Action Dimension {i} Over Time")
+    axes[i].grid(True)
 
-episode = df[
-    df["episode_index"] == episode_id
-]
+axes[2].set_xlabel("Frame")
 
-actions = np.stack(
-    episode["action"].to_numpy()
-)
-
-plt.figure(figsize=(10, 5))
-
-plt.plot(actions[:, 0])
-
-plt.title(
-    f"Action Dimension 0 Over Time — Episode {episode_id}"
-)
-
-plt.xlabel("Frame")
-plt.ylabel("Action Value")
-
-plt.savefig(
-    OUT_DIR / "action_over_time.png",
-    dpi=300,
-    bbox_inches="tight"
-)
-
-plt.show()
-
+plt.tight_layout()
+plt.savefig(OUT_DIR / "action_over_time.png")
+plt.close()
 
 # ============================================================
 # 4. ACTION DIMENSION 0 DISTRIBUTION
@@ -1089,28 +1076,67 @@ plt.show()
 # 7. ROBOTICS-SPECIFIC METRICS
 # ============================================================
 
-# Robotics-specific trajectory metrics
+# Calculate robotics-specific metrics for each task
+task_metrics = []
 
-metrics = {
-    "Temporal Smoothness": 0.0374,
-    "Action Diversity": 0.0354,
-    "Trajectory Redundancy": 0.6356
-}
+for task_id, task_df in df.groupby("task_index"):
+    episode_vecs = [
+        np.stack(ep_df["action"].to_numpy())
+        for _, ep_df in task_df.groupby("episode_index")
+    ]
 
-plt.figure(figsize=(8, 5))
+    # Calculate metrics for each episode
+    episode_metric_values = []
 
-plt.bar(metrics.keys(), metrics.values())
+    for vecs in episode_vecs:
+        episode_metric_values.append({
+            "temporal_smoothness": temporal_smoothness(vecs),
+            "action_diversity": action_diversity(vecs)
+        })
 
-plt.ylabel("Metric Value")
-plt.title("Robotics Trajectory Metrics")
+    # Average the episode-level metrics
+    temporal_avg = np.mean([
+        x["temporal_smoothness"] for x in episode_metric_values
+    ])
 
-plt.xticks(rotation=15)
+    diversity_avg = np.mean([
+        x["action_diversity"] for x in episode_metric_values
+    ])
 
-plt.savefig(
-    OUT_DIR / "robotics_metrics.png",
-    dpi=300,
-    bbox_inches="tight"
-)
+    redundancy = trajectory_redundancy(episode_vecs)
 
-plt.show()
-# %%
+    task_metrics.append({
+        "task_index": task_id,
+        "temporal_smoothness": temporal_avg,
+        "action_diversity": diversity_avg,
+        "trajectory_redundancy": redundancy
+    })
+
+task_metrics_df = pd.DataFrame(task_metrics)
+
+# Get task names
+
+task_metrics_df["task"] = task_metrics_df["task_index"].map(task_names)
+
+# Create three subplots
+fig, axes = plt.subplots(3, 1, figsize=(10, 12))
+
+metrics = [
+    ("temporal_smoothness", "Temporal Smoothness"),
+    ("action_diversity", "Action Diversity"),
+    ("trajectory_redundancy", "Trajectory Redundancy")
+]
+
+for ax, (column, title) in zip(axes, metrics):
+    ax.bar(task_metrics_df["task"], task_metrics_df[column])
+    ax.set_title(title)
+    ax.set_ylabel("Value")
+    ax.tick_params(axis="x", rotation=20)
+
+axes[2].set_xlabel("Task")
+
+plt.tight_layout()
+plt.savefig(OUT_DIR / "robotics_metrics_by_task.png")
+plt.close()
+
+print(task_metrics_df)
