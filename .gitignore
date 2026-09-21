@@ -1,1 +1,92 @@
-data/raw/
+# ============================================================================
+# Raw data -- read-only input, never modified and never committed.
+# Download HYDRA into data/raw/stanford_hydra_dataset/ (see data/raw/README.md).
+# ============================================================================
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/README.md
+
+# ============================================================================
+# Python
+# ============================================================================
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ============================================================================
+# OS / editor
+# ============================================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ============================================================================
+# Model weights and checkpoints -- large, regenerable from config + seed.
+# The run's config/seed/subset ID stay tracked (see the results/ block); only
+# the weights themselves are ignored.
+# ============================================================================
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.h5
+*.pkl
+*.joblib
+
+# ============================================================================
+# Bulk trajectory / video artifacts, wherever they land
+# ============================================================================
+*.mp4
+*.mov
+*.avi
+*.webm
+*.npy
+*.npz
+*.hdf5
+*.parquet
+*.zarr/
+
+# ============================================================================
+# results/ -- keep each run's text record, drop its payload.
+#
+# results/policies/ and results/rollouts/ hold whole run trees (weights,
+# trajectories, videos), so they default to ignored. The small text artifacts
+# that make a run reproducible and comparable are re-included below:
+# resolved configs, seeds, metric tables and evaluation summaries.
+#
+# Save raw rollout trajectories as .npz/.parquet (ignored above), not as JSON,
+# or they will be committed by these rules.
+# ============================================================================
+results/policies/**
+results/rollouts/**
+
+!results/policies/**/
+!results/rollouts/**/
+!results/**/*.json
+!results/**/*.yaml
+!results/**/*.yml
+!results/**/*.csv
+!results/**/*.md
+!results/**/.gitkeep
+
+# Tracked on purpose, no rule needed: data/processed/*.csv,
+# data/subsets/**/*.json, results/characterization/**, results/evaluations/**,
+# results/scorer/*.csv, results/figures/**

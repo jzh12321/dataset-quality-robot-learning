@@ -1,0 +1,23 @@
+# Core numerics / IO
+numpy
+pandas
+pyarrow            # parquet (LeRobot data shards + meta)
+
+# Plotting
+matplotlib
+
+# Video frames and trajectory overlays (notebooks/EDA.py)
+opencv-python
+
+# Dataset access
+huggingface_hub
+
+# Stats for stage 11 analysis
+scipy
+
+# Tests
+pytest
+
+# Policy training, rollout env and scorer dependencies are deliberately absent:
+# stages 05-10 are not implemented yet, and pinning a learning framework now
+# would constrain that choice.

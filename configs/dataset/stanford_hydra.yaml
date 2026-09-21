@@ -1,0 +1,24 @@
+# Stanford HYDRA, LeRobot v3.0 format.
+# Read by stage 01 (prepare) and stage 02 (characterize). Paths are relative to
+# the repository root.
+
+name: stanford_hydra
+hf_repo: lerobot/stanford_hydra_dataset
+raw_dir: data/raw/stanford_hydra_dataset
+
+# Columns this project treats as the trajectory. Metrics run on `action`.
+episode_id_column: episode_index
+frame_index_column: frame_index
+action_column: action               # metrics run on this column
+state_column: observation.state
+task_id_column: task_index
+
+cameras:
+  - observation.images.image
+  - observation.images.wrist_image
+
+# Validation thresholds for stage 01. Not yet applied -- see src/data/validation.py.
+validation:
+  min_frames: 2          # metrics need at least one action delta
+  drop_duplicate_frames: true
+  require_video_segment: false
