@@ -2,6 +2,7 @@
 numpy
 pandas
 pyarrow            # parquet (LeRobot data shards + meta)
+pyyaml             # configs/
 
 # Plotting
 matplotlib
@@ -15,9 +16,13 @@ huggingface_hub
 # Stats for stage 11 analysis
 scipy
 
+# Policy training (stage 05) and rollout (stage 06)
+torch
+mujoco
+robot_descriptions # fetches the Franka MJCF from mujoco_menagerie on first use
+
 # Tests
 pytest
 
-# Policy training, rollout env and scorer dependencies are deliberately absent:
-# stages 05-10 are not implemented yet, and pinning a learning framework now
-# would constrain that choice.
+# Scorer dependencies (stages 09-10) are deliberately absent -- that model is
+# not chosen yet and pinning one now would constrain it.

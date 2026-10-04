@@ -35,8 +35,9 @@ subset D_i  →  dataset features X_i  →  observed policy performance y_i
 
 ## Status
 
-Stages 01–02 are the current work. Stages 03–11 exist as documented stubs that
-raise `NotImplementedError`; nothing downstream is implemented yet.
+Stages 01–02 are the current work. Stages 05–06 now have a working baseline
+(BC + MuJoCo rollout). Stages 03–04 and 07–11 are documented stubs that raise
+`NotImplementedError`.
 
 Already working:
 
@@ -45,8 +46,94 @@ Already working:
   visualization). A `# %%` cell script: open it in VS Code's Jupyter interactive
   window and run cell by cell.
 - `src/metrics/` — temporal smoothness, action diversity, trajectory redundancy.
+- `src/data/hydra_schema.py` — **what HYDRA's arrays actually mean**, recovered
+  from the data. Read this first; the layout is not what the metadata claims.
+- `src/data/hydra_loader.py` — multi-shard raw loading and the episode index.
+- `scripts/transfer_check.py` — verifies real episodes transfer onto the MuJoCo
+  Franka (reach, Euler convention, IK feasibility, action-vs-achieved drift).
 - `src/data/subset.py` — `HydraSubset`: episode selection, lazy loading, and
   subset definition files. See its docstring for two known follow-ups.
+- `src/policies/mlp_bc.py` + `scripts/05_train_policy.py` — baseline behavior
+  cloning: MLP over one 8-D state → 7-D EEF action, MSE or L1, episode-level
+  train/val split, checkpoints that carry their own normalization.
+- `src/rollout/mujoco_franka.py` + `scripts/06_rollout_policy.py` — MuJoCo
+  Franka Panda executing 7-D EEF actions through damped-least-squares IK.
+
+### Baseline quickstart
+
+```bash
+python scripts/transfer_check.py --episode 0                # validate assumptions
+python scripts/05_train_policy.py --task 0 --episodes 30 --seed 0
+python scripts/06_rollout_policy.py --run results/policies/<run_id> --mode closed_loop
+```
+
+## How to read the HYDRA data
+
+LeRobot names every dimension `motor_N`, which says nothing. The real layout,
+recovered from `meta/stats.json` plus the parquet:
+
+| field | dims | meaning |
+|---|---|---|
+| `observation.state` | 0:3 | EEF position, metres, base frame |
+| | 3:6 | EEF orientation, **Euler XYZ extrinsic**, radians |
+| | 6 | **dead** — exactly 0.0 in all 358 234 frames |
+| | 7 | gripper width, metres, 0–0.08 |
+| `action` | 0:3 | **commanded** position delta, m, clipped ±0.025 |
+| | 3:6 | **commanded** orientation delta, rad, clipped ±0.25 |
+| | 6 | gripper, **binary** {0 = close, 1 = open} |
+| `next.reward` | — | end-of-episode marker (1 on the last frame of all 570), **not** success |
+
+Two traps:
+
+1. **Actions are commands, not outcomes.** Best-fit `achieved = k · commanded`
+   gives k = 0.40 / 0.59 / 0.50 per axis; integrating actions drifts 0.389 m
+   over one episode. Anything needing real motion uses state differences.
+2. **Never difference or regress raw Euler angles.** Roll is bimodal at −π
+   (194 008 frames) and +π (86 880) — the same rotation — with ~54 frames
+   between. Their mean is 0, the opposite rotation.
+
+There are **no object poses** in this dataset. The only exteroception is two
+240×320 videos (`observation.images.image`, `observation.images.wrist_image`).
+
+### The baseline is blind, and that is measurable
+
+`mlp_bc` sees proprioception only, so it cannot know where the mug or the
+toaster is and can at best reproduce an average trajectory. On 30 real coffee
+episodes it beats a do-nothing "stay put" policy by only **31 %**
+(2.30 vs 3.36 mm/step), and rollout EEF deviation is **236–319 mm**. That is the
+ceiling of a blind policy, not a bug — `scripts/05_train_policy.py` prints the
+stay-put comparison every run so this stays visible.
+
+Solving these tasks needs the cameras. The practical route is not to hand-roll a
+vision encoder but to train LeRobot's own policies (ACT, Diffusion Policy) which
+consume this dataset format and both camera streams directly.
+
+### What the rollout does and does not measure
+
+HYDRA is real-robot Franka data — the released `stanford_hydra_dataset` is the
+real-world half of the paper (making coffee, sorting dishes, making toast), and
+no simulator reproduces those tasks. So there is **no task success rate to
+collect**, and the harness measures something else: whether the policy's
+commanded EEF trajectory is executable and demo-like.
+
+`y_i` therefore comes from `{eef_deviation, ik_residual, joint_limit_violations}`
+rather than from success. Verified properties: the harness is deterministic
+(identical actions → exactly 0 deviation), sensitive (a 2 % action perturbation →
+26 mm deviation), and discriminating (`ik_residual` 0.0 for reachable commands
+vs 1.7 for unreachable ones).
+
+The reference trajectory is the demo's **absolute** EEF poses replayed through
+the same IK — median error 0.000 mm, `ik_residual` ~1e-7 — not its integrated
+actions, which would drift 0.389 m.
+
+Both rollout modes work. `--mode closed_loop` feeds the policy observations
+rebuilt from the simulator, so errors compound as they would on hardware; it is
+possible because every field HYDRA records is proprioceptive.
+
+If you need true task success rates, the honest route is a sim-native dataset —
+**RoboCasa** is the closest match (MuJoCo kitchens, 100 tasks including
+button-press and insertion, 100 K trajectories, built-in success conditions) —
+keeping HYDRA as the real-data characterization case study.
 
 ## Layout
 

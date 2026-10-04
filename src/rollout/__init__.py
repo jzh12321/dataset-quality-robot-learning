@@ -1,13 +1,22 @@
-"""Running trained policies in the evaluation environment.
+"""Running trained policies and saving raw rollout trajectories.
 
-Intended responsibility
------------------------
-Load a checkpoint, run it for N episodes, and write the raw trajectories and
-rollout metadata (env, seed, checkpoint, subset ID) to ``results/rollouts/``.
+Loads a checkpoint, executes it, and writes raw trajectories plus rollout
+metadata (MJCF, seed, checkpoint, subset ID) to ``results/rollouts/``.
 
-Deliberately computes no success rates or scores: rollouts are expensive, and
-keeping generation separate from evaluation means evaluation metrics can change
-without re-running any policy.
+Deliberately computes no success rates or scores: rollouts are the expensive
+step, and keeping generation separate from evaluation means stage 07 metrics can
+be redefined without re-running a single policy.
 
-Used by ``scripts/06_rollout_policy.py``. Not implemented yet.
+* ``mujoco_franka`` -- MuJoCo Franka Panda driven by 7-D EEF actions.
+
+HYDRA is real-robot data, so no simulator reproduces its kitchen tasks and there
+is no task reward to collect. What this measures instead is whether the
+commanded EEF trajectory is executable and demo-like. See the module docstring
+for what that does and does not capture.
+
+Used by ``scripts/06_rollout_policy.py``.
 """
+
+from .mujoco_franka import FrankaEEFEnv
+
+__all__ = ["FrankaEEFEnv"]
