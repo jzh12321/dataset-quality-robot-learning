@@ -1,0 +1,34 @@
+# Baseline behavior cloning.
+#
+#   observation (7,)  =  HYDRA state minus its dead dimension
+#        -> MLP ->
+#   target (10,)      =  [position delta (3), relative rotation 6-D (6), gripper (1)]
+#
+# Shapes and choices are explained in src/data/hydra_schema.py. Short version:
+# state dim 6 is a constant 0; the raw action is a command tracked at only
+# 39-61% per axis so position targets come from state differences; orientation
+# is learned in the continuous 6-D form because roll is bimodal at +/-pi.
+#
+# Held constant across subsets, so performance differences are attributable to
+# the data rather than to the policy.
+
+hidden_sizes: [256, 256]
+dropout: 0.0
+
+epochs: 50
+batch_size: 256
+learning_rate: 0.001
+weight_decay: 0.0
+
+# "mse" or "l1". L1 is worth trying if the action distribution is multimodal:
+# MSE regresses to the mean of several valid motions, which for manipulation
+# can mean commanding a path straight between two alternatives.
+loss: mse
+
+# Fraction of the subset's EPISODES held out (never a fraction of frames --
+# consecutive 10 Hz frames are near-duplicates and would leak).
+val_fraction: 0.2
+
+# Kept for the rollout harness; the policy itself no longer consumes raw
+# actions, so this only affects FrankaEEFEnv.step() when replaying demo actions.
+action_mode: delta
