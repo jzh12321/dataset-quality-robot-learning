@@ -1,26 +1,4 @@
-"""Subsets of HYDRA episodes: selection, lazy loading, and definition files.
-
-Moved here from the repo-root ``construct_subset.py``; behavior is unchanged.
-
-A subset is *only* a list of episode IDs plus the metadata needed to reproduce
-that list (task, selection method, seed). Raw episodes are read straight from
-``data/raw/`` on demand and never copied, so the same subset definition can be
-handed to characterization code and to policy training.
-
-Two known follow-ups, deliberately left as-is so this move stays behavior-
-preserving:
-
-* ``load_episode`` hardcodes ``data/chunk-000/file-000.parquet``. Real LeRobot
-  v3.0 datasets are sharded across several parquet files (HYDRA included) --
-  see the Step 0 notes in ``notebooks/EDA.py`` -- so this needs to walk all
-  shards before it can load every episode.
-* ``compute_smoothness`` / ``compute_action_diversity`` /
-  ``compute_trajectory_redundancy`` below are *different formulas* from the
-  same-named functions in ``src/metrics/`` (e.g. mean per-dimension std here vs
-  mean per-dimension variance there; nearest-neighbour feature distance here vs
-  mean pairwise cosine similarity there). Pick one definition per metric before
-  any of these numbers become scorer features.
-"""
+"""Tools for selecting and loading HYDRA episode subsets."""
 
 from pathlib import Path
 import json
@@ -28,30 +6,20 @@ import json
 import numpy as np
 import pandas as pd
 
+from src.data.hydra_loader import HydraLoader
+from src.metrics import (
+    temporal_smoothness,
+    action_diversity,
+    trajectory_redundancy,
+)
+
 
 class HydraSubset:
     """
     A collection of HYDRA episodes.
 
-    Responsibilities:
-        1. Select episodes
-        2. Load state/action data for those episodes
-        3. Compute dataset-quality metrics
-        4. Save/load subset definitions
-
-    Raw HYDRA data is never modified.
-    
-    How we want to use it: 
-    subset = HydraSubset(...)
-
-    subset.compute_metrics()
-
-    subset.visualize()
-
-    subset.save()
-
-    policy.train(subset)
-
+    A subset contains only episode IDs and metadata.
+    Raw episode data is never copied or modified.
     """
 
     def __init__(
@@ -73,32 +41,45 @@ class HydraSubset:
         self.task = task
 
         # --------------------------------------------------
-        # Load master episode index
+        # Load the Stage 01 episode index
         # --------------------------------------------------
 
-        self.master_index = pd.read_csv(self.episodes_csv)
+        self.master_index = pd.read_csv(
+            self.episodes_csv
+        )
 
         df = self.master_index.copy()
 
-        # Select task
+        # Select one task if requested.
         if task is not None:
-            df = df[df["task_name"] == task]
+            df = df[df["task"] == task]
 
-        # Select specific episodes
+        # Select specific episodes if requested.
         if episode_ids is not None:
-            df = df[df["episode_id"].isin(episode_ids)]
+            df = df[
+                df["episode_id"].isin(episode_ids)
+            ]
 
         self.index = df.reset_index(drop=True)
 
-        self.episode_ids = self.index["episode_id"].tolist()
+        self.episode_ids = (
+            self.index["episode_id"]
+            .astype(int)
+            .tolist()
+        )
 
         # --------------------------------------------------
-        # Data containers
+        # Raw-data loader
         # --------------------------------------------------
 
+        self.loader = HydraLoader(
+            self.dataset_path
+        )
+
+        # Loaded episodes are cached here.
         self.episodes = {}
 
-        # Dataset-level metrics
+        # Dataset-level metrics.
         self.metrics = {}
 
     # ==================================================
@@ -122,105 +103,33 @@ class HydraSubset:
 
     def load_episode(self, episode_id):
         """
-        Load one episode from the original HYDRA parquet.
-
-        Returns
-        -------
-        dict
-            {
-                "state": np.ndarray (T, 8),
-                "action": np.ndarray (T, 7),
-                "timestamp": np.ndarray (T,),
-                "frame_index": np.ndarray (T,)
-            }
-
-        NOTE:
-        The exact column names may need to be changed to match
-        the downloaded HYDRA/LeRobot version.
+        Load one episode using the shared HydraLoader.
         """
 
-        # Example: one parquet file.
-        # Later this can be changed to support multiple chunks.
-        parquet_path = (
-            self.dataset_path
-            / "data"
-            / "chunk-000"
-            / "file-000.parquet"
+        episode_id = int(episode_id)
+
+        # Reuse an already-loaded episode.
+        if episode_id in self.episodes:
+            return self.episodes[episode_id]
+
+        # HydraLoader handles the raw dataset layout.
+        episode = self.loader.load_episode(
+            episode_id
         )
 
-        df = pd.read_parquet(parquet_path)
+        self.episodes[episode_id] = episode
 
-        episode_df = df[
-            df["episode_index"] == episode_id
-        ].copy()
-
-        if len(episode_df) == 0:
-            raise ValueError(
-                f"Episode {episode_id} not found."
-            )
-
-        # Make sure temporal order is correct
-        if "frame_index" in episode_df.columns:
-            episode_df = episode_df.sort_values(
-                "frame_index"
-            )
-
-        state = np.stack(
-            episode_df["observation.state"].values
-        )
-
-        action = np.stack(
-            episode_df["action"].values
-        )
-
-        # Optional fields
-        if "timestamp" in episode_df.columns:
-            timestamp = episode_df[
-                "timestamp"
-            ].to_numpy()
-        else:
-            timestamp = None
-
-        if "frame_index" in episode_df.columns:
-            frame_index = episode_df[
-                "frame_index"
-            ].to_numpy()
-        else:
-            frame_index = np.arange(len(episode_df))
-
-        return {
-            "episode_id": episode_id,
-            "state": state,
-            "action": action,
-            "timestamp": timestamp,
-            "frame_index": frame_index,
-        }
+        return episode
 
     # ==================================================
     # Load entire subset
     # ==================================================
 
     def load(self):
-        """
-        Load every episode in this subset.
-
-        Data is stored as:
-
-            self.episodes[episode_id]
-
-        Episodes are kept separately because trajectory
-        lengths can differ.
-        """
-
-        self.episodes = {}
+        """Load every episode in this subset."""
 
         for episode_id in self.episode_ids:
-
-            episode = self.load_episode(
-                episode_id
-            )
-
-            self.episodes[episode_id] = episode
+            self.load_episode(episode_id)
 
         return self
 
@@ -229,21 +138,19 @@ class HydraSubset:
     # ==================================================
 
     def get_episode(self, episode_id):
+        """Return one episode, loading it if necessary."""
 
-        if episode_id not in self.episodes:
-            self.episodes[episode_id] = (
-                self.load_episode(episode_id)
-            )
-
-        return self.episodes[episode_id]
+        return self.load_episode(episode_id)
 
     def get_actions(self, episode_id):
+        """Return the action trajectory for one episode."""
 
         return self.get_episode(
             episode_id
         )["action"]
 
     def get_states(self, episode_id):
+        """Return the state trajectory for one episode."""
 
         return self.get_episode(
             episode_id
@@ -260,8 +167,8 @@ class HydraSubset:
         name=None,
     ):
         """
-        Return a new HydraSubset containing
-        n randomly selected episodes.
+        Return a new subset containing n randomly
+        selected episodes.
         """
 
         if n > len(self):
@@ -309,54 +216,24 @@ class HydraSubset:
         )
 
     # ==================================================
-    # TEMPORAL SMOOTHNESS
+    # METRICS
     # ==================================================
-
-    def episode_smoothness(self, episode_id):
-        """
-        Mean change in action between consecutive timesteps.
-
-        Lower value = smoother actions.
-
-        smoothness =
-            mean(||a[t+1] - a[t]||)
-        """
-
-        actions = self.get_actions(
-            episode_id
-        )
-
-        if len(actions) < 2:
-            return np.nan
-
-        delta = np.diff(
-            actions,
-            axis=0,
-        )
-
-        magnitude = np.linalg.norm(
-            delta,
-            axis=1,
-        )
-
-        return float(
-            np.mean(magnitude)
-        )
 
     def compute_smoothness(self):
         """
-        Compute smoothness for every episode
-        and summarize the subset.
+        Compute the authoritative temporal smoothness
+        metric from src/metrics/.
         """
 
         values = {}
 
         for episode_id in self.episode_ids:
+            actions = self.get_actions(
+                episode_id
+            )
 
             values[episode_id] = (
-                self.episode_smoothness(
-                    episode_id
-                )
+                temporal_smoothness(actions)
             )
 
         valid_values = np.array(
@@ -365,19 +242,28 @@ class HydraSubset:
         )
 
         valid_values = valid_values[
-            ~np.isnan(valid_values)
+            np.isfinite(valid_values)
         ]
 
-        result = {
-            "mean": float(
+        if len(valid_values) == 0:
+            mean = np.nan
+            std = np.nan
+            median = np.nan
+        else:
+            mean = float(
                 np.mean(valid_values)
-            ),
-            "std": float(
+            )
+            std = float(
                 np.std(valid_values)
-            ),
-            "median": float(
+            )
+            median = float(
                 np.median(valid_values)
-            ),
+            )
+
+        result = {
+            "mean": mean,
+            "std": std,
+            "median": median,
             "per_episode": values,
         }
 
@@ -387,52 +273,31 @@ class HydraSubset:
 
         return result
 
-    # ==================================================
-    # ACTION DIVERSITY
-    # ==================================================
-
     def compute_action_diversity(self):
         """
-        Simple baseline diversity metric.
-
-        Measures the average standard deviation
-        across action dimensions.
-
-        This can later be replaced with your actual
-        diversity metric.
+        Compute the authoritative action diversity
+        metric from src/metrics/.
         """
 
-        actions = []
+        values = []
 
         for episode_id in self.episode_ids:
-
-            episode_actions = self.get_actions(
+            actions = self.get_actions(
                 episode_id
             )
 
-            actions.append(
-                episode_actions
+            values.append(
+                action_diversity(actions)
             )
 
-        all_actions = np.concatenate(
-            actions,
-            axis=0,
-        )
-
-        std_per_dimension = np.std(
-            all_actions,
-            axis=0,
-        )
-
-        diversity = float(
-            np.mean(std_per_dimension)
-        )
-
-        result = {
-            "value": diversity,
-            "std_per_action_dimension":
-                std_per_dimension.tolist(),
-        }
+        if not values:
+            result = {
+                "value": np.nan
+            }
+        else:
+            result = {
+                "value": float(np.mean(values))
+            }
 
         self.metrics[
             "action_diversity"
@@ -440,120 +305,31 @@ class HydraSubset:
 
         return result
 
-    # ==================================================
-    # TRAJECTORY REDUNDANCY
-    # ==================================================
+        self.metrics[
+            "action_diversity"
+        ] = result
 
-    def _trajectory_feature(self, episode_id):
-        """
-        Convert a variable-length trajectory into
-        a fixed-dimensional representation.
-
-        This is intentionally simple.
-
-        Replace this with Jake's actual trajectory
-        representation later.
-        """
-
-        actions = self.get_actions(
-            episode_id
-        )
-
-        mean_action = np.mean(
-            actions,
-            axis=0,
-        )
-
-        std_action = np.std(
-            actions,
-            axis=0,
-        )
-
-        return np.concatenate([
-            mean_action,
-            std_action,
-        ])
+        return result
 
     def compute_trajectory_redundancy(self):
         """
-        Simple nearest-neighbor trajectory redundancy.
-
-        For every trajectory:
-            1. Build trajectory feature
-            2. Find nearest other trajectory
-            3. Measure distance
-
-        Smaller NN distance = more redundancy.
-
-        This is only a template. Replace with your
-        actual redundancy metric if already implemented.
+        Compute the authoritative trajectory redundancy
+        metric from src/metrics/.
         """
 
-        if len(self) < 2:
-            return {
-                "value": np.nan
-            }
-
-        features = []
+        episode_actions = []
 
         for episode_id in self.episode_ids:
-
-            feature = (
-                self._trajectory_feature(
-                    episode_id
-                )
+            episode_actions.append(
+                self.get_actions(episode_id)
             )
 
-            features.append(feature)
-
-        features = np.stack(
-            features
-        )
-
-        # Pairwise Euclidean distance
-        differences = (
-            features[:, None, :]
-            - features[None, :, :]
-        )
-
-        distances = np.linalg.norm(
-            differences,
-            axis=2,
-        )
-
-        # Ignore self-distance
-        np.fill_diagonal(
-            distances,
-            np.inf,
-        )
-
-        nearest_neighbor_distance = (
-            np.min(
-                distances,
-                axis=1,
-            )
-        )
-
-        # Smaller distance means more redundant.
-        mean_nn_distance = float(
-            np.mean(
-                nearest_neighbor_distance
-            )
+        redundancy = trajectory_redundancy(
+            episode_actions
         )
 
         result = {
-            "mean_nearest_neighbor_distance":
-                mean_nn_distance,
-
-            "per_episode_nn_distance":
-                {
-                    episode_id: float(distance)
-                    for episode_id, distance
-                    in zip(
-                        self.episode_ids,
-                        nearest_neighbor_distance,
-                    )
-                },
+            "value": redundancy
         }
 
         self.metrics[
@@ -567,9 +343,7 @@ class HydraSubset:
     # ==================================================
 
     def compute_metrics(self):
-        """
-        Run all dataset-quality metrics.
-        """
+        """Run all dataset-quality metrics."""
 
         print(
             f"Computing metrics for "
@@ -588,24 +362,34 @@ class HydraSubset:
     # ==================================================
 
     def summary(self):
+        """Return basic information about the subset."""
 
         lengths = self.index[
             "num_frames"
         ].to_numpy()
 
+        if len(lengths) == 0:
+            mean_length = np.nan
+            median_length = np.nan
+            total_frames = 0
+        else:
+            mean_length = float(
+                lengths.mean()
+            )
+            median_length = float(
+                np.median(lengths)
+            )
+            total_frames = int(
+                lengths.sum()
+            )
+
         return {
             "name": self.name,
             "task": self.task,
             "num_episodes": len(self),
-            "num_frames": int(
-                lengths.sum()
-            ),
-            "mean_episode_length": float(
-                lengths.mean()
-            ),
-            "median_episode_length": float(
-                np.median(lengths)
-            ),
+            "num_frames": total_frames,
+            "mean_episode_length": mean_length,
+            "median_episode_length": median_length,
         }
 
     # ==================================================
@@ -614,8 +398,8 @@ class HydraSubset:
 
     def save_definition(self, path):
         """
-        Save enough information to reproduce
-        this exact subset.
+        Save enough information to reproduce the
+        exact subset.
         """
 
         path = Path(path)
@@ -629,15 +413,13 @@ class HydraSubset:
             "name": self.name,
             "task": self.task,
             "num_episodes": len(self),
-            "episode_ids":
-                self.episode_ids,
+            "episode_ids": self.episode_ids,
         }
 
         with open(
             path,
             "w",
         ) as f:
-
             json.dump(
                 definition,
                 f,
@@ -649,6 +431,7 @@ class HydraSubset:
     # ==================================================
 
     def save_metrics(self, path):
+        """Save subset summary and metrics as JSON."""
 
         path = Path(path)
 
@@ -657,7 +440,6 @@ class HydraSubset:
             exist_ok=True,
         )
 
-        # Make sure metrics exist
         if not self.metrics:
             self.compute_metrics()
 
@@ -670,7 +452,6 @@ class HydraSubset:
             path,
             "w",
         ) as f:
-
             json.dump(
                 output,
                 f,

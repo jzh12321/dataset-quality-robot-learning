@@ -1,0 +1,4 @@
+task,num_episodes,mean_temporal_smoothness,mean_action_diversity,trajectory_redundancy
+make a cup of coffee with the keurig machine,250,0.03668096543848515,0.03477715201675892,0.7112194895744324
+make a piece of toast with the oven,210,0.03926096886751198,0.03567517665880067,0.8523164987564087
+palce dishes in the dish rack,110,0.03554099112410437,0.03630266338586807,0.78983473777771

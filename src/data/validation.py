@@ -13,6 +13,39 @@ episodes to ``data/processed/episodes.csv`` and the rejected ones, with their
 reason, to ``data/processed/excluded_episodes.csv``. Exclusion is a recorded
 decision, never an in-place edit of the raw data.
 
-Status: not implemented yet. The duplicate-identifier and null checks in
-``notebooks/EDA.py`` (Steps 2-3) are the starting point.
+
 """
+"""Episode-level validation for the HYDRA dataset."""
+
+import numpy as np
+
+
+def validate_episode(episode, min_frames=10):
+    """
+    Check whether one episode is usable.
+
+    Returns:
+        None if the episode passes all checks.
+        A string describing the reason if it should be excluded.
+    """
+
+    # Check that the episode has enough frames.
+    if len(episode["frame_index"]) < min_frames:
+        return f"too_few_frames (< {min_frames})"
+
+    # Check for missing values in state.
+    if not np.isfinite(episode["state"]).all():
+        return "invalid_state_values"
+
+    # Check for missing values in action.
+    if not np.isfinite(episode["action"]).all():
+        return "invalid_action_values"
+
+    # Check for duplicate frame indices.
+    frame_indices = episode["frame_index"]
+
+    if len(np.unique(frame_indices)) != len(frame_indices):
+        return "duplicate_frame_indices"
+
+    # If we reach here, the episode passed.
+    return None

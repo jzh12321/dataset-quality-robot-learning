@@ -1,0 +1,571 @@
+episode_id,task_index,task,num_frames,fps
+0,0,make a cup of coffee with the keurig machine,549,10
+1,0,make a cup of coffee with the keurig machine,507,10
+2,1,palce dishes in the dish rack,514,10
+3,1,palce dishes in the dish rack,485,10
+4,1,palce dishes in the dish rack,517,10
+5,1,palce dishes in the dish rack,526,10
+6,0,make a cup of coffee with the keurig machine,833,10
+7,2,make a piece of toast with the oven,751,10
+8,0,make a cup of coffee with the keurig machine,571,10
+9,0,make a cup of coffee with the keurig machine,511,10
+10,2,make a piece of toast with the oven,569,10
+11,2,make a piece of toast with the oven,705,10
+12,2,make a piece of toast with the oven,629,10
+13,2,make a piece of toast with the oven,924,10
+14,0,make a cup of coffee with the keurig machine,682,10
+15,1,palce dishes in the dish rack,488,10
+16,1,palce dishes in the dish rack,486,10
+17,2,make a piece of toast with the oven,1170,10
+18,2,make a piece of toast with the oven,825,10
+19,1,palce dishes in the dish rack,530,10
+20,2,make a piece of toast with the oven,1190,10
+21,0,make a cup of coffee with the keurig machine,589,10
+22,0,make a cup of coffee with the keurig machine,565,10
+23,2,make a piece of toast with the oven,769,10
+24,1,palce dishes in the dish rack,527,10
+25,2,make a piece of toast with the oven,927,10
+26,0,make a cup of coffee with the keurig machine,498,10
+27,2,make a piece of toast with the oven,622,10
+28,0,make a cup of coffee with the keurig machine,810,10
+29,0,make a cup of coffee with the keurig machine,612,10
+30,1,palce dishes in the dish rack,693,10
+31,2,make a piece of toast with the oven,654,10
+32,2,make a piece of toast with the oven,656,10
+33,2,make a piece of toast with the oven,922,10
+34,2,make a piece of toast with the oven,753,10
+35,0,make a cup of coffee with the keurig machine,628,10
+36,2,make a piece of toast with the oven,644,10
+37,2,make a piece of toast with the oven,670,10
+38,0,make a cup of coffee with the keurig machine,567,10
+39,0,make a cup of coffee with the keurig machine,726,10
+40,1,palce dishes in the dish rack,837,10
+41,1,palce dishes in the dish rack,459,10
+42,0,make a cup of coffee with the keurig machine,599,10
+43,0,make a cup of coffee with the keurig machine,502,10
+44,2,make a piece of toast with the oven,671,10
+45,2,make a piece of toast with the oven,641,10
+46,1,palce dishes in the dish rack,1083,10
+47,1,palce dishes in the dish rack,485,10
+48,1,palce dishes in the dish rack,510,10
+49,2,make a piece of toast with the oven,781,10
+50,0,make a cup of coffee with the keurig machine,531,10
+51,1,palce dishes in the dish rack,445,10
+52,1,palce dishes in the dish rack,519,10
+53,2,make a piece of toast with the oven,706,10
+54,0,make a cup of coffee with the keurig machine,668,10
+55,1,palce dishes in the dish rack,531,10
+56,1,palce dishes in the dish rack,459,10
+57,0,make a cup of coffee with the keurig machine,557,10
+58,0,make a cup of coffee with the keurig machine,584,10
+59,1,palce dishes in the dish rack,488,10
+60,2,make a piece of toast with the oven,946,10
+61,0,make a cup of coffee with the keurig machine,617,10
+62,0,make a cup of coffee with the keurig machine,530,10
+63,2,make a piece of toast with the oven,680,10
+64,2,make a piece of toast with the oven,650,10
+65,0,make a cup of coffee with the keurig machine,483,10
+66,1,palce dishes in the dish rack,479,10
+67,0,make a cup of coffee with the keurig machine,669,10
+68,0,make a cup of coffee with the keurig machine,683,10
+69,0,make a cup of coffee with the keurig machine,718,10
+70,2,make a piece of toast with the oven,946,10
+71,1,palce dishes in the dish rack,516,10
+72,0,make a cup of coffee with the keurig machine,550,10
+73,0,make a cup of coffee with the keurig machine,531,10
+74,0,make a cup of coffee with the keurig machine,639,10
+75,0,make a cup of coffee with the keurig machine,516,10
+76,0,make a cup of coffee with the keurig machine,577,10
+77,0,make a cup of coffee with the keurig machine,517,10
+78,0,make a cup of coffee with the keurig machine,562,10
+79,0,make a cup of coffee with the keurig machine,633,10
+80,1,palce dishes in the dish rack,516,10
+81,1,palce dishes in the dish rack,525,10
+82,2,make a piece of toast with the oven,781,10
+83,0,make a cup of coffee with the keurig machine,467,10
+84,2,make a piece of toast with the oven,753,10
+85,2,make a piece of toast with the oven,730,10
+86,2,make a piece of toast with the oven,1003,10
+87,0,make a cup of coffee with the keurig machine,630,10
+88,0,make a cup of coffee with the keurig machine,485,10
+89,2,make a piece of toast with the oven,703,10
+90,2,make a piece of toast with the oven,578,10
+91,2,make a piece of toast with the oven,663,10
+92,2,make a piece of toast with the oven,630,10
+93,2,make a piece of toast with the oven,683,10
+94,2,make a piece of toast with the oven,744,10
+95,2,make a piece of toast with the oven,660,10
+96,2,make a piece of toast with the oven,618,10
+97,0,make a cup of coffee with the keurig machine,598,10
+98,2,make a piece of toast with the oven,786,10
+99,0,make a cup of coffee with the keurig machine,757,10
+100,2,make a piece of toast with the oven,769,10
+101,0,make a cup of coffee with the keurig machine,558,10
+102,1,palce dishes in the dish rack,513,10
+103,1,palce dishes in the dish rack,475,10
+104,0,make a cup of coffee with the keurig machine,672,10
+105,2,make a piece of toast with the oven,666,10
+106,0,make a cup of coffee with the keurig machine,538,10
+107,0,make a cup of coffee with the keurig machine,534,10
+108,2,make a piece of toast with the oven,710,10
+109,2,make a piece of toast with the oven,699,10
+110,0,make a cup of coffee with the keurig machine,456,10
+111,2,make a piece of toast with the oven,598,10
+112,1,palce dishes in the dish rack,528,10
+113,1,palce dishes in the dish rack,569,10
+114,0,make a cup of coffee with the keurig machine,451,10
+115,0,make a cup of coffee with the keurig machine,579,10
+116,0,make a cup of coffee with the keurig machine,509,10
+117,2,make a piece of toast with the oven,784,10
+118,2,make a piece of toast with the oven,744,10
+119,2,make a piece of toast with the oven,695,10
+120,1,palce dishes in the dish rack,1030,10
+121,2,make a piece of toast with the oven,896,10
+122,0,make a cup of coffee with the keurig machine,573,10
+123,2,make a piece of toast with the oven,1026,10
+124,0,make a cup of coffee with the keurig machine,560,10
+125,2,make a piece of toast with the oven,775,10
+126,0,make a cup of coffee with the keurig machine,577,10
+127,0,make a cup of coffee with the keurig machine,469,10
+128,2,make a piece of toast with the oven,661,10
+129,1,palce dishes in the dish rack,468,10
+130,0,make a cup of coffee with the keurig machine,531,10
+131,0,make a cup of coffee with the keurig machine,559,10
+132,2,make a piece of toast with the oven,673,10
+133,1,palce dishes in the dish rack,491,10
+134,0,make a cup of coffee with the keurig machine,588,10
+135,0,make a cup of coffee with the keurig machine,707,10
+136,0,make a cup of coffee with the keurig machine,476,10
+137,1,palce dishes in the dish rack,1087,10
+138,2,make a piece of toast with the oven,685,10
+139,1,palce dishes in the dish rack,470,10
+140,1,palce dishes in the dish rack,496,10
+141,1,palce dishes in the dish rack,506,10
+142,2,make a piece of toast with the oven,619,10
+143,2,make a piece of toast with the oven,641,10
+144,2,make a piece of toast with the oven,600,10
+145,0,make a cup of coffee with the keurig machine,652,10
+146,2,make a piece of toast with the oven,586,10
+147,0,make a cup of coffee with the keurig machine,574,10
+148,2,make a piece of toast with the oven,563,10
+149,0,make a cup of coffee with the keurig machine,523,10
+150,1,palce dishes in the dish rack,521,10
+151,0,make a cup of coffee with the keurig machine,495,10
+152,2,make a piece of toast with the oven,625,10
+153,1,palce dishes in the dish rack,525,10
+154,2,make a piece of toast with the oven,660,10
+155,0,make a cup of coffee with the keurig machine,661,10
+156,0,make a cup of coffee with the keurig machine,687,10
+157,2,make a piece of toast with the oven,641,10
+158,2,make a piece of toast with the oven,777,10
+159,2,make a piece of toast with the oven,515,10
+160,0,make a cup of coffee with the keurig machine,533,10
+161,0,make a cup of coffee with the keurig machine,583,10
+162,2,make a piece of toast with the oven,836,10
+163,2,make a piece of toast with the oven,849,10
+164,0,make a cup of coffee with the keurig machine,492,10
+165,2,make a piece of toast with the oven,765,10
+166,0,make a cup of coffee with the keurig machine,587,10
+167,0,make a cup of coffee with the keurig machine,464,10
+168,0,make a cup of coffee with the keurig machine,536,10
+169,1,palce dishes in the dish rack,1164,10
+170,1,palce dishes in the dish rack,512,10
+171,0,make a cup of coffee with the keurig machine,621,10
+172,1,palce dishes in the dish rack,574,10
+173,1,palce dishes in the dish rack,507,10
+174,2,make a piece of toast with the oven,930,10
+175,0,make a cup of coffee with the keurig machine,761,10
+176,1,palce dishes in the dish rack,467,10
+177,1,palce dishes in the dish rack,447,10
+178,2,make a piece of toast with the oven,584,10
+179,2,make a piece of toast with the oven,604,10
+180,0,make a cup of coffee with the keurig machine,474,10
+181,0,make a cup of coffee with the keurig machine,543,10
+182,2,make a piece of toast with the oven,880,10
+183,2,make a piece of toast with the oven,977,10
+184,1,palce dishes in the dish rack,529,10
+185,1,palce dishes in the dish rack,495,10
+186,0,make a cup of coffee with the keurig machine,596,10
+187,0,make a cup of coffee with the keurig machine,670,10
+188,2,make a piece of toast with the oven,549,10
+189,1,palce dishes in the dish rack,535,10
+190,2,make a piece of toast with the oven,976,10
+191,2,make a piece of toast with the oven,851,10
+192,0,make a cup of coffee with the keurig machine,635,10
+193,2,make a piece of toast with the oven,698,10
+194,2,make a piece of toast with the oven,731,10
+195,2,make a piece of toast with the oven,620,10
+196,1,palce dishes in the dish rack,529,10
+197,0,make a cup of coffee with the keurig machine,582,10
+198,1,palce dishes in the dish rack,484,10
+199,1,palce dishes in the dish rack,460,10
+200,0,make a cup of coffee with the keurig machine,560,10
+201,2,make a piece of toast with the oven,753,10
+202,0,make a cup of coffee with the keurig machine,663,10
+203,0,make a cup of coffee with the keurig machine,611,10
+204,1,palce dishes in the dish rack,466,10
+205,0,make a cup of coffee with the keurig machine,631,10
+206,1,palce dishes in the dish rack,588,10
+207,0,make a cup of coffee with the keurig machine,697,10
+208,2,make a piece of toast with the oven,708,10
+209,1,palce dishes in the dish rack,548,10
+210,1,palce dishes in the dish rack,521,10
+211,2,make a piece of toast with the oven,708,10
+212,0,make a cup of coffee with the keurig machine,471,10
+213,0,make a cup of coffee with the keurig machine,602,10
+214,0,make a cup of coffee with the keurig machine,414,10
+215,0,make a cup of coffee with the keurig machine,594,10
+216,2,make a piece of toast with the oven,630,10
+217,0,make a cup of coffee with the keurig machine,491,10
+218,2,make a piece of toast with the oven,694,10
+219,2,make a piece of toast with the oven,726,10
+220,0,make a cup of coffee with the keurig machine,526,10
+221,0,make a cup of coffee with the keurig machine,514,10
+222,0,make a cup of coffee with the keurig machine,668,10
+223,2,make a piece of toast with the oven,724,10
+224,0,make a cup of coffee with the keurig machine,628,10
+225,1,palce dishes in the dish rack,446,10
+226,2,make a piece of toast with the oven,752,10
+227,2,make a piece of toast with the oven,929,10
+228,1,palce dishes in the dish rack,478,10
+229,0,make a cup of coffee with the keurig machine,626,10
+230,0,make a cup of coffee with the keurig machine,609,10
+231,1,palce dishes in the dish rack,475,10
+232,0,make a cup of coffee with the keurig machine,512,10
+233,0,make a cup of coffee with the keurig machine,750,10
+234,0,make a cup of coffee with the keurig machine,648,10
+235,2,make a piece of toast with the oven,978,10
+236,2,make a piece of toast with the oven,657,10
+237,1,palce dishes in the dish rack,534,10
+238,0,make a cup of coffee with the keurig machine,568,10
+239,0,make a cup of coffee with the keurig machine,520,10
+240,0,make a cup of coffee with the keurig machine,572,10
+241,2,make a piece of toast with the oven,654,10
+242,2,make a piece of toast with the oven,611,10
+243,0,make a cup of coffee with the keurig machine,576,10
+244,2,make a piece of toast with the oven,885,10
+245,2,make a piece of toast with the oven,800,10
+246,2,make a piece of toast with the oven,777,10
+247,2,make a piece of toast with the oven,596,10
+248,2,make a piece of toast with the oven,682,10
+249,2,make a piece of toast with the oven,672,10
+250,2,make a piece of toast with the oven,659,10
+251,0,make a cup of coffee with the keurig machine,493,10
+252,1,palce dishes in the dish rack,496,10
+253,0,make a cup of coffee with the keurig machine,598,10
+254,0,make a cup of coffee with the keurig machine,748,10
+255,0,make a cup of coffee with the keurig machine,481,10
+256,2,make a piece of toast with the oven,770,10
+257,2,make a piece of toast with the oven,760,10
+258,2,make a piece of toast with the oven,704,10
+259,1,palce dishes in the dish rack,494,10
+260,2,make a piece of toast with the oven,653,10
+261,2,make a piece of toast with the oven,725,10
+262,1,palce dishes in the dish rack,493,10
+263,2,make a piece of toast with the oven,785,10
+264,0,make a cup of coffee with the keurig machine,830,10
+265,2,make a piece of toast with the oven,1017,10
+266,2,make a piece of toast with the oven,638,10
+267,2,make a piece of toast with the oven,794,10
+268,2,make a piece of toast with the oven,561,10
+269,2,make a piece of toast with the oven,660,10
+270,2,make a piece of toast with the oven,723,10
+271,0,make a cup of coffee with the keurig machine,462,10
+272,0,make a cup of coffee with the keurig machine,634,10
+273,2,make a piece of toast with the oven,726,10
+274,0,make a cup of coffee with the keurig machine,471,10
+275,1,palce dishes in the dish rack,858,10
+276,1,palce dishes in the dish rack,1149,10
+277,2,make a piece of toast with the oven,742,10
+278,2,make a piece of toast with the oven,638,10
+279,2,make a piece of toast with the oven,697,10
+280,0,make a cup of coffee with the keurig machine,511,10
+281,0,make a cup of coffee with the keurig machine,525,10
+282,1,palce dishes in the dish rack,535,10
+283,0,make a cup of coffee with the keurig machine,558,10
+284,0,make a cup of coffee with the keurig machine,596,10
+285,0,make a cup of coffee with the keurig machine,615,10
+286,1,palce dishes in the dish rack,494,10
+287,0,make a cup of coffee with the keurig machine,544,10
+288,1,palce dishes in the dish rack,491,10
+289,0,make a cup of coffee with the keurig machine,450,10
+290,2,make a piece of toast with the oven,753,10
+291,1,palce dishes in the dish rack,492,10
+292,1,palce dishes in the dish rack,568,10
+293,1,palce dishes in the dish rack,455,10
+294,2,make a piece of toast with the oven,664,10
+295,0,make a cup of coffee with the keurig machine,495,10
+296,2,make a piece of toast with the oven,734,10
+297,0,make a cup of coffee with the keurig machine,463,10
+298,0,make a cup of coffee with the keurig machine,609,10
+299,0,make a cup of coffee with the keurig machine,698,10
+300,0,make a cup of coffee with the keurig machine,640,10
+301,0,make a cup of coffee with the keurig machine,548,10
+302,0,make a cup of coffee with the keurig machine,558,10
+303,2,make a piece of toast with the oven,663,10
+304,0,make a cup of coffee with the keurig machine,560,10
+305,0,make a cup of coffee with the keurig machine,625,10
+306,2,make a piece of toast with the oven,630,10
+307,0,make a cup of coffee with the keurig machine,579,10
+308,2,make a piece of toast with the oven,716,10
+309,2,make a piece of toast with the oven,749,10
+310,0,make a cup of coffee with the keurig machine,517,10
+311,2,make a piece of toast with the oven,712,10
+312,2,make a piece of toast with the oven,632,10
+313,2,make a piece of toast with the oven,716,10
+314,1,palce dishes in the dish rack,614,10
+315,0,make a cup of coffee with the keurig machine,640,10
+316,0,make a cup of coffee with the keurig machine,503,10
+317,1,palce dishes in the dish rack,454,10
+318,2,make a piece of toast with the oven,820,10
+319,1,palce dishes in the dish rack,501,10
+320,0,make a cup of coffee with the keurig machine,882,10
+321,0,make a cup of coffee with the keurig machine,564,10
+322,2,make a piece of toast with the oven,799,10
+323,0,make a cup of coffee with the keurig machine,659,10
+324,2,make a piece of toast with the oven,890,10
+325,2,make a piece of toast with the oven,627,10
+326,0,make a cup of coffee with the keurig machine,514,10
+327,0,make a cup of coffee with the keurig machine,661,10
+328,0,make a cup of coffee with the keurig machine,499,10
+329,0,make a cup of coffee with the keurig machine,730,10
+330,1,palce dishes in the dish rack,469,10
+331,0,make a cup of coffee with the keurig machine,464,10
+332,0,make a cup of coffee with the keurig machine,604,10
+333,0,make a cup of coffee with the keurig machine,600,10
+334,1,palce dishes in the dish rack,424,10
+335,1,palce dishes in the dish rack,537,10
+336,0,make a cup of coffee with the keurig machine,580,10
+337,0,make a cup of coffee with the keurig machine,449,10
+338,1,palce dishes in the dish rack,1247,10
+339,1,palce dishes in the dish rack,465,10
+340,0,make a cup of coffee with the keurig machine,458,10
+341,0,make a cup of coffee with the keurig machine,587,10
+342,2,make a piece of toast with the oven,726,10
+343,0,make a cup of coffee with the keurig machine,553,10
+344,0,make a cup of coffee with the keurig machine,569,10
+345,0,make a cup of coffee with the keurig machine,669,10
+346,0,make a cup of coffee with the keurig machine,574,10
+347,2,make a piece of toast with the oven,822,10
+348,0,make a cup of coffee with the keurig machine,542,10
+349,2,make a piece of toast with the oven,736,10
+350,2,make a piece of toast with the oven,685,10
+351,2,make a piece of toast with the oven,671,10
+352,2,make a piece of toast with the oven,663,10
+353,2,make a piece of toast with the oven,556,10
+354,0,make a cup of coffee with the keurig machine,532,10
+355,0,make a cup of coffee with the keurig machine,593,10
+356,1,palce dishes in the dish rack,516,10
+357,2,make a piece of toast with the oven,730,10
+358,0,make a cup of coffee with the keurig machine,548,10
+359,2,make a piece of toast with the oven,735,10
+360,0,make a cup of coffee with the keurig machine,534,10
+361,0,make a cup of coffee with the keurig machine,445,10
+362,0,make a cup of coffee with the keurig machine,587,10
+363,2,make a piece of toast with the oven,1048,10
+364,0,make a cup of coffee with the keurig machine,508,10
+365,1,palce dishes in the dish rack,536,10
+366,0,make a cup of coffee with the keurig machine,626,10
+367,0,make a cup of coffee with the keurig machine,515,10
+368,0,make a cup of coffee with the keurig machine,696,10
+369,0,make a cup of coffee with the keurig machine,545,10
+370,2,make a piece of toast with the oven,628,10
+371,0,make a cup of coffee with the keurig machine,586,10
+372,1,palce dishes in the dish rack,493,10
+373,0,make a cup of coffee with the keurig machine,590,10
+374,0,make a cup of coffee with the keurig machine,688,10
+375,0,make a cup of coffee with the keurig machine,637,10
+376,2,make a piece of toast with the oven,553,10
+377,0,make a cup of coffee with the keurig machine,493,10
+378,0,make a cup of coffee with the keurig machine,585,10
+379,0,make a cup of coffee with the keurig machine,577,10
+380,0,make a cup of coffee with the keurig machine,599,10
+381,0,make a cup of coffee with the keurig machine,536,10
+382,2,make a piece of toast with the oven,1108,10
+383,0,make a cup of coffee with the keurig machine,496,10
+384,0,make a cup of coffee with the keurig machine,774,10
+385,2,make a piece of toast with the oven,872,10
+386,0,make a cup of coffee with the keurig machine,598,10
+387,0,make a cup of coffee with the keurig machine,517,10
+388,1,palce dishes in the dish rack,599,10
+389,2,make a piece of toast with the oven,644,10
+390,2,make a piece of toast with the oven,631,10
+391,2,make a piece of toast with the oven,625,10
+392,0,make a cup of coffee with the keurig machine,750,10
+393,0,make a cup of coffee with the keurig machine,568,10
+394,0,make a cup of coffee with the keurig machine,686,10
+395,2,make a piece of toast with the oven,637,10
+396,0,make a cup of coffee with the keurig machine,532,10
+397,2,make a piece of toast with the oven,663,10
+398,2,make a piece of toast with the oven,598,10
+399,2,make a piece of toast with the oven,623,10
+400,0,make a cup of coffee with the keurig machine,526,10
+401,1,palce dishes in the dish rack,463,10
+402,2,make a piece of toast with the oven,770,10
+403,0,make a cup of coffee with the keurig machine,640,10
+404,0,make a cup of coffee with the keurig machine,515,10
+405,0,make a cup of coffee with the keurig machine,631,10
+406,2,make a piece of toast with the oven,531,10
+407,1,palce dishes in the dish rack,510,10
+408,0,make a cup of coffee with the keurig machine,505,10
+409,1,palce dishes in the dish rack,507,10
+410,1,palce dishes in the dish rack,490,10
+411,1,palce dishes in the dish rack,448,10
+412,0,make a cup of coffee with the keurig machine,662,10
+413,0,make a cup of coffee with the keurig machine,659,10
+414,0,make a cup of coffee with the keurig machine,540,10
+415,2,make a piece of toast with the oven,671,10
+416,1,palce dishes in the dish rack,484,10
+417,2,make a piece of toast with the oven,605,10
+418,2,make a piece of toast with the oven,631,10
+419,0,make a cup of coffee with the keurig machine,461,10
+420,0,make a cup of coffee with the keurig machine,500,10
+421,0,make a cup of coffee with the keurig machine,431,10
+422,0,make a cup of coffee with the keurig machine,702,10
+423,2,make a piece of toast with the oven,839,10
+424,2,make a piece of toast with the oven,744,10
+425,0,make a cup of coffee with the keurig machine,716,10
+426,0,make a cup of coffee with the keurig machine,604,10
+427,0,make a cup of coffee with the keurig machine,454,10
+428,2,make a piece of toast with the oven,797,10
+429,2,make a piece of toast with the oven,674,10
+430,2,make a piece of toast with the oven,603,10
+431,0,make a cup of coffee with the keurig machine,630,10
+432,1,palce dishes in the dish rack,482,10
+433,2,make a piece of toast with the oven,724,10
+434,0,make a cup of coffee with the keurig machine,432,10
+435,2,make a piece of toast with the oven,867,10
+436,2,make a piece of toast with the oven,812,10
+437,2,make a piece of toast with the oven,814,10
+438,2,make a piece of toast with the oven,708,10
+439,1,palce dishes in the dish rack,496,10
+440,0,make a cup of coffee with the keurig machine,469,10
+441,1,palce dishes in the dish rack,555,10
+442,0,make a cup of coffee with the keurig machine,594,10
+443,0,make a cup of coffee with the keurig machine,693,10
+444,2,make a piece of toast with the oven,718,10
+445,2,make a piece of toast with the oven,783,10
+446,0,make a cup of coffee with the keurig machine,653,10
+447,0,make a cup of coffee with the keurig machine,510,10
+448,1,palce dishes in the dish rack,533,10
+449,0,make a cup of coffee with the keurig machine,509,10
+450,2,make a piece of toast with the oven,629,10
+451,2,make a piece of toast with the oven,761,10
+452,2,make a piece of toast with the oven,862,10
+453,2,make a piece of toast with the oven,890,10
+454,2,make a piece of toast with the oven,645,10
+455,2,make a piece of toast with the oven,818,10
+456,0,make a cup of coffee with the keurig machine,593,10
+457,0,make a cup of coffee with the keurig machine,730,10
+458,1,palce dishes in the dish rack,1188,10
+459,2,make a piece of toast with the oven,604,10
+460,0,make a cup of coffee with the keurig machine,598,10
+461,1,palce dishes in the dish rack,495,10
+462,2,make a piece of toast with the oven,591,10
+463,2,make a piece of toast with the oven,728,10
+464,0,make a cup of coffee with the keurig machine,481,10
+465,0,make a cup of coffee with the keurig machine,533,10
+466,2,make a piece of toast with the oven,1139,10
+467,0,make a cup of coffee with the keurig machine,622,10
+468,0,make a cup of coffee with the keurig machine,567,10
+469,0,make a cup of coffee with the keurig machine,679,10
+470,0,make a cup of coffee with the keurig machine,519,10
+471,2,make a piece of toast with the oven,564,10
+472,2,make a piece of toast with the oven,743,10
+473,2,make a piece of toast with the oven,703,10
+474,1,palce dishes in the dish rack,521,10
+475,2,make a piece of toast with the oven,650,10
+476,1,palce dishes in the dish rack,478,10
+477,1,palce dishes in the dish rack,538,10
+478,0,make a cup of coffee with the keurig machine,582,10
+479,0,make a cup of coffee with the keurig machine,557,10
+480,2,make a piece of toast with the oven,622,10
+481,2,make a piece of toast with the oven,692,10
+482,2,make a piece of toast with the oven,747,10
+483,0,make a cup of coffee with the keurig machine,668,10
+484,2,make a piece of toast with the oven,761,10
+485,0,make a cup of coffee with the keurig machine,551,10
+486,2,make a piece of toast with the oven,994,10
+487,1,palce dishes in the dish rack,491,10
+488,0,make a cup of coffee with the keurig machine,526,10
+489,0,make a cup of coffee with the keurig machine,564,10
+490,0,make a cup of coffee with the keurig machine,472,10
+491,1,palce dishes in the dish rack,541,10
+492,1,palce dishes in the dish rack,537,10
+493,0,make a cup of coffee with the keurig machine,483,10
+494,0,make a cup of coffee with the keurig machine,602,10
+495,2,make a piece of toast with the oven,629,10
+496,0,make a cup of coffee with the keurig machine,631,10
+497,0,make a cup of coffee with the keurig machine,605,10
+498,2,make a piece of toast with the oven,699,10
+499,0,make a cup of coffee with the keurig machine,741,10
+500,0,make a cup of coffee with the keurig machine,551,10
+501,0,make a cup of coffee with the keurig machine,672,10
+502,0,make a cup of coffee with the keurig machine,500,10
+503,2,make a piece of toast with the oven,625,10
+504,0,make a cup of coffee with the keurig machine,568,10
+505,2,make a piece of toast with the oven,657,10
+506,0,make a cup of coffee with the keurig machine,553,10
+507,2,make a piece of toast with the oven,874,10
+508,0,make a cup of coffee with the keurig machine,677,10
+509,0,make a cup of coffee with the keurig machine,562,10
+510,2,make a piece of toast with the oven,727,10
+511,1,palce dishes in the dish rack,495,10
+512,2,make a piece of toast with the oven,664,10
+513,0,make a cup of coffee with the keurig machine,593,10
+514,1,palce dishes in the dish rack,458,10
+515,2,make a piece of toast with the oven,695,10
+516,2,make a piece of toast with the oven,673,10
+517,1,palce dishes in the dish rack,506,10
+518,2,make a piece of toast with the oven,782,10
+519,1,palce dishes in the dish rack,487,10
+520,2,make a piece of toast with the oven,633,10
+521,0,make a cup of coffee with the keurig machine,595,10
+522,2,make a piece of toast with the oven,588,10
+523,1,palce dishes in the dish rack,603,10
+524,2,make a piece of toast with the oven,908,10
+525,0,make a cup of coffee with the keurig machine,545,10
+526,2,make a piece of toast with the oven,693,10
+527,0,make a cup of coffee with the keurig machine,476,10
+528,1,palce dishes in the dish rack,479,10
+529,1,palce dishes in the dish rack,584,10
+530,2,make a piece of toast with the oven,617,10
+531,2,make a piece of toast with the oven,597,10
+532,0,make a cup of coffee with the keurig machine,545,10
+533,0,make a cup of coffee with the keurig machine,628,10
+534,0,make a cup of coffee with the keurig machine,511,10
+535,0,make a cup of coffee with the keurig machine,487,10
+536,0,make a cup of coffee with the keurig machine,534,10
+537,0,make a cup of coffee with the keurig machine,563,10
+538,0,make a cup of coffee with the keurig machine,620,10
+539,0,make a cup of coffee with the keurig machine,509,10
+540,0,make a cup of coffee with the keurig machine,429,10
+541,0,make a cup of coffee with the keurig machine,694,10
+542,0,make a cup of coffee with the keurig machine,527,10
+543,0,make a cup of coffee with the keurig machine,579,10
+544,0,make a cup of coffee with the keurig machine,747,10
+545,0,make a cup of coffee with the keurig machine,534,10
+546,0,make a cup of coffee with the keurig machine,540,10
+547,0,make a cup of coffee with the keurig machine,524,10
+548,2,make a piece of toast with the oven,753,10
+549,2,make a piece of toast with the oven,1169,10
+550,2,make a piece of toast with the oven,573,10
+551,2,make a piece of toast with the oven,614,10
+552,2,make a piece of toast with the oven,669,10
+553,0,make a cup of coffee with the keurig machine,597,10
+554,0,make a cup of coffee with the keurig machine,509,10
+555,2,make a piece of toast with the oven,686,10
+556,2,make a piece of toast with the oven,624,10
+557,0,make a cup of coffee with the keurig machine,486,10
+558,1,palce dishes in the dish rack,508,10
+559,1,palce dishes in the dish rack,486,10
+560,0,make a cup of coffee with the keurig machine,656,10
+561,2,make a piece of toast with the oven,751,10
+562,0,make a cup of coffee with the keurig machine,475,10
+563,1,palce dishes in the dish rack,537,10
+564,2,make a piece of toast with the oven,745,10
+565,1,palce dishes in the dish rack,485,10
+566,1,palce dishes in the dish rack,515,10
+567,2,make a piece of toast with the oven,668,10
+568,1,palce dishes in the dish rack,511,10
+569,2,make a piece of toast with the oven,718,10
