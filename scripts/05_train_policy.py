@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Stage 05 -- train a baseline BC policy (MLP) on one subset.
+"""Stage 05 -- train a baseline BC policy on one episode subset.
 
     python scripts/05_train_policy.py --describe-actions          # inspect first
-    python scripts/05_train_policy.py --task 0 --episodes 30      # make + train
+    python scripts/05_train_policy.py --task 0 --episodes 50      # make + train
     python scripts/05_train_policy.py --subset data/subsets/coffee/xyz.json
 
 Training always runs against a subset *definition file*. When you pass
@@ -10,8 +10,9 @@ Training always runs against a subset *definition file*. When you pass
 there is never a trained policy whose episode list was not written down --
 that is what lets stage 04 characterize exactly what stage 05 trained on.
 
-The policy maps a 7-D observation to a 10-D delta-pose target; see
-``src.data.hydra_schema`` for why those are not HYDRA's raw 8 and 7.
+The default policy maps two camera images plus a 7-D robot state to a 10-D
+delta-pose target. Set ``model_type: mlp`` to reproduce the proprioception-only
+baseline.
 
 Writes results/policies/<run_id>/: policy.pt, config.json, subset.json,
 train_log.csv. The checkpoint carries its own normalization statistics, so
@@ -32,6 +33,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.data import hydra_loader as loader
+from src.data.vision_dataset import HydraVisionDataset
 from src.policies.mlp_bc import (
     MLPPolicy,
     frames_from_episodes,
@@ -40,14 +42,23 @@ from src.policies.mlp_bc import (
     stay_put_baseline,
     train_bc,
 )
+from src.policies.vision_bc import (
+    VisionBCPolicy,
+    save_vision_checkpoint,
+    train_vision_bc,
+)
 
 DEFAULTS = {
+    "model_type": "vision",
     "hidden_sizes": [256, 256],
     "dropout": 0.0,
-    "epochs": 50,
-    "batch_size": 256,
-    "learning_rate": 1e-3,
-    "weight_decay": 0.0,
+    "image_size": [96, 128],
+    "epochs": 100,
+    "patience": None,
+    "min_delta": 0.0,
+    "batch_size": 64,
+    "learning_rate": 1e-4,
+    "weight_decay": 1e-4,
     "loss": "mse",
     "val_fraction": 0.2,
     "action_mode": "delta",
@@ -103,7 +114,7 @@ def main() -> None:
                         help="raw dataset dir, or hf://datasets/lerobot/stanford_hydra_dataset")
     parser.add_argument("--subset", type=Path, help="existing subset definition JSON")
     parser.add_argument("--task", type=int, default=0, help="task_index to sample from")
-    parser.add_argument("--episodes", type=int, default=30, help="episodes in the subset")
+    parser.add_argument("--episodes", type=int, default=50, help="episodes in the subset")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--config", type=Path, default=Path("configs/policy/mlp_bc.yaml"))
     parser.add_argument("--out", type=Path, default=Path("results/policies"))
@@ -143,39 +154,64 @@ def main() -> None:
         print(f"Wrote subset definition -> {subset_path}")
 
     episode_ids = definition["episode_ids"]
+    # Use the explicit episode IDs; subset task labels are human-readable and
+    # may differ from HYDRA's canonical full instruction string.
     episodes = loader.load_episodes(frames, episode_ids)
     train_eps, val_eps = split_episodes(episodes, config["val_fraction"], args.seed)
     print(f"  split by episode: {len(train_eps)} train / {len(val_eps)} val")
 
-    train_obs, train_act = frames_from_episodes(train_eps)
-    val_obs, val_act = (
-        frames_from_episodes(val_eps) if val_eps else (np.empty((0, 0)), np.empty((0, 0)))
-    )
-    print(f"  {len(train_obs)} train frames, {len(val_obs)} val frames")
-
-    policy = MLPPolicy(
-        obs_dim=train_obs.shape[1],
-        action_dim=train_act.shape[1],
-        hidden_sizes=tuple(config["hidden_sizes"]),
-        dropout=config["dropout"],
-    )
-    policy.fit_normalizer(train_obs, train_act)  # training split only
-    print(f"  policy: obs {train_obs.shape[1]} -> {config['hidden_sizes']} -> "
-          f"target {train_act.shape[1]} | loss={config['loss']}")
+    if config["model_type"] == "vision":
+        train_data = HydraVisionDataset(args.source, train_eps, image_size=config["image_size"])
+        val_data = HydraVisionDataset(args.source, val_eps, image_size=config["image_size"]) if val_eps else None
+        train_obs, train_act = train_data.observations, train_data.targets
+        val_act = val_data.targets if val_data is not None else np.empty((0, 10), np.float32)
+        policy = VisionBCPolicy(
+            action_dim=train_act.shape[1], state_dim=train_obs.shape[1],
+            hidden_sizes=tuple(config["hidden_sizes"]), dropout=config["dropout"],
+        )
+        policy.fit_normalizer(train_obs, train_act)
+        train_count = len(train_data)
+        val_count = len(val_data) if val_data is not None else 0
+        train_function = train_vision_bc
+        train_args = (policy, train_data, val_data)
+        print(f"  two-camera + state policy: {list(config['image_size'])} px, "
+              f"state {train_obs.shape[1]} -> {config['hidden_sizes']} -> target {train_act.shape[1]}")
+    elif config["model_type"] == "mlp":
+        train_data = val_data = None
+        train_obs, train_act = frames_from_episodes(train_eps)
+        val_obs, val_act = (
+            frames_from_episodes(val_eps) if val_eps else (np.empty((0, 0)), np.empty((0, 0)))
+        )
+        policy = MLPPolicy(
+            obs_dim=train_obs.shape[1], action_dim=train_act.shape[1],
+            hidden_sizes=tuple(config["hidden_sizes"]), dropout=config["dropout"],
+        )
+        policy.fit_normalizer(train_obs, train_act)
+        train_count, val_count = len(train_obs), len(val_obs)
+        train_function = train_bc
+        train_args = (policy, train_obs, train_act, val_obs if len(val_obs) else None,
+                      val_act if len(val_act) else None)
+        print(f"  MLP policy: obs {train_obs.shape[1]} -> {config['hidden_sizes']} -> target {train_act.shape[1]}")
+    else:
+        raise ValueError("model_type must be 'vision' or 'mlp'")
+    print(f"  {train_count} train frames, {val_count} val frames | loss={config['loss']}")
 
     # A policy that cannot beat "stand still" has learned nothing, which the
     # loss curve alone will not tell you.
     baseline = stay_put_baseline(val_act if len(val_act) else train_act)
     print(f"  stay-put baseline: position L1 = {baseline['position_l1_m']*1000:.3f} mm/step")
 
-    history = train_bc(
-        policy, train_obs, train_act,
-        val_obs if len(val_obs) else None, val_act if len(val_act) else None,
+    history = train_function(
+        *train_args,
         epochs=config["epochs"], batch_size=config["batch_size"],
         learning_rate=config["learning_rate"], weight_decay=config["weight_decay"],
         loss_kind=config["loss"], seed=args.seed, device=args.device,
         log_every=max(1, config["epochs"] // 10),
+        **({"patience": config["patience"], "min_delta": config["min_delta"]}
+           if config["model_type"] == "vision" else {}),
     )
+    best_record = next((record for record in history if record.get("is_best")),
+                       history[-1] if history else {})
 
     # -- save everything needed to reproduce and to roll out --------------
     run_id = args.run_id or f"{definition['name']}_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
@@ -195,9 +231,20 @@ def main() -> None:
         "obs_dim": int(train_obs.shape[1]),
         "action_dim": int(train_act.shape[1]),
         "final": history[-1] if history else {},
+        "best_checkpoint": {
+            "epoch": best_record.get("epoch"),
+            "validation_loss": best_record.get("val_loss"),
+            "validation_position_l1_m": best_record.get("val_position_l1_m"),
+        },
         "stay_put_baseline": baseline,
     }
-    save_checkpoint(run_dir / "policy.pt", policy, metadata)
+    if config["model_type"] == "vision":
+        save_vision_checkpoint(run_dir / "policy.pt", policy, metadata)
+        train_data.close()
+        if val_data is not None:
+            val_data.close()
+    else:
+        save_checkpoint(run_dir / "policy.pt", policy, metadata)
     (run_dir / "config.json").write_text(json.dumps(metadata, indent=2) + "\n")
     (run_dir / "subset.json").write_text(json.dumps(definition, indent=2) + "\n")
     with open(run_dir / "train_log.csv", "w", newline="") as f:
@@ -205,11 +252,13 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(history)
 
-    if history and "val_position_l1_m" in history[-1]:
-        ratio = history[-1]["val_position_l1_m"] / max(baseline["position_l1_m"], 1e-12)
+    if best_record and "val_position_l1_m" in best_record:
+        ratio = best_record["val_position_l1_m"] / max(baseline["position_l1_m"], 1e-12)
         verdict = "beats" if ratio < 1 else "DOES NOT BEAT"
-        print(f"\n  policy {verdict} stay-put: "
-              f"{history[-1]['val_position_l1_m']*1000:.3f} vs "
+        print(f"\n  best checkpoint: epoch {best_record['epoch']} "
+              f"(val loss {best_record['val_loss']:.6f})")
+        print(f"  policy {verdict} stay-put: "
+              f"{best_record['val_position_l1_m']*1000:.3f} vs "
               f"{baseline['position_l1_m']*1000:.3f} mm/step (ratio {ratio:.2f})")
 
     print(f"\nSaved run -> {run_dir}")

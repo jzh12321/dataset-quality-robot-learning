@@ -197,7 +197,7 @@ def train_bc(
     val_obs: np.ndarray | None = None,
     val_actions: np.ndarray | None = None,
     *,
-    epochs: int = 50,
+    epochs: int = 150,
     batch_size: int = 256,
     learning_rate: float = 1e-3,
     weight_decay: float = 0.0,
@@ -224,6 +224,9 @@ def train_bc(
     generator = torch.Generator(device="cpu").manual_seed(seed)
 
     history = []
+    best_state = None
+    best_score = float("inf")
+    best_epoch = 0
     for epoch in range(1, epochs + 1):
         policy.train()
         order = torch.randperm(len(x), generator=generator).to(device)
@@ -250,6 +253,16 @@ def train_bc(
                 # Position error in metres -- directly comparable to the
                 # stay-put baseline and to the mm figures rollout reports.
                 record["val_position_l1_m"] = float(residual[:, :3].mean())
+            score = record["val_loss"]
+        else:
+            score = record["train_loss"]
+        if score < best_score:
+            best_score = score
+            best_epoch = epoch
+            best_state = {
+                key: value.detach().cpu().clone()
+                for key, value in policy.state_dict().items()
+            }
         history.append(record)
 
         if verbose and (epoch % log_every == 0 or epoch == epochs):
@@ -261,6 +274,10 @@ def train_bc(
                 ]
             print("  " + " | ".join(parts), flush=True)
 
+    if best_state is not None:
+        policy.load_state_dict(best_state)
+    for record in history:
+        record["is_best"] = record["epoch"] == best_epoch
     return history
 
 
@@ -286,6 +303,14 @@ def save_checkpoint(path, policy: MLPPolicy, metadata: dict) -> Path:
 
 def load_checkpoint(path, device: str = "cpu") -> tuple[MLPPolicy, dict]:
     checkpoint = torch.load(path, map_location=device, weights_only=False)
+    if checkpoint.get("model_type") == "vision":
+        from src.policies.vision_bc import VisionBCPolicy
+
+        architecture = checkpoint["architecture"]
+        policy = VisionBCPolicy(**architecture)
+        policy.load_state_dict(checkpoint["state_dict"])
+        policy.to(device).eval()
+        return policy, checkpoint.get("metadata", {})
     architecture = checkpoint["architecture"]
     policy = MLPPolicy(
         obs_dim=architecture["obs_dim"],

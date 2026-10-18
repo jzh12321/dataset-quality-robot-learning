@@ -1,8 +1,8 @@
-# Baseline behavior cloning.
+# Visual behavior cloning. Set model_type: mlp to use state alone.
 #
-#   observation (7,)  =  HYDRA state minus its dead dimension
-#        -> MLP ->
-#   target (10,)      =  [position delta (3), relative rotation 6-D (6), gripper (1)]
+#   main RGB + wrist RGB + robot state (7,)
+#        -> two image encoders + state fusion ->
+#   target (10,) = [position delta (3), relative rotation 6-D (6), gripper (1)]
 #
 # Shapes and choices are explained in src/data/hydra_schema.py. Short version:
 # state dim 6 is a constant 0; the raw action is a command tracked at only
@@ -12,13 +12,15 @@
 # Held constant across subsets, so performance differences are attributable to
 # the data rather than to the policy.
 
-hidden_sizes: [256, 256]
-dropout: 0.0
+model_type: vision
+image_size: [96, 128] # height, width; source frames are 240x320
+hidden_sizes: [512, 256]
+dropout: 0.1
 
-epochs: 50
-batch_size: 256
-learning_rate: 0.001
-weight_decay: 0.0
+epochs: 100
+batch_size: 64
+learning_rate: 0.0001
+weight_decay: 0.0001
 
 # "mse" or "l1". L1 is worth trying if the action distribution is multimodal:
 # MSE regresses to the mean of several valid motions, which for manipulation

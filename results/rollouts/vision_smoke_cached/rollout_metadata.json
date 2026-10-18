@@ -1,0 +1,31 @@
+{
+  "run_id": "vision_smoke_cached",
+  "subset_name": "coffee_random_n5_seed0",
+  "policy_run_dir": "results\\policies\\vision_smoke_cached",
+  "rolled_out_at": "2026-10-18T03:40:40.319826+00:00",
+  "mode": "teacher_forced",
+  "reference": "demo absolute EEF poses from observation.state",
+  "gravity_compensation": true,
+  "mjcf": "C:\\Users\\jzh12\\.cache\\robot_descriptions\\mujoco_menagerie\\franka_emika_panda\\panda.xml",
+  "control_hz": 10.0,
+  "substeps": 50,
+  "seed": 0,
+  "episodes": [
+    {
+      "episode_id": 367,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.2860396206378937,
+      "eef_deviation_final_m": 0.3433540463447571,
+      "eef_deviation_max_m": 0.5374138951301575,
+      "demo_replay_ik_residual": 3.3062504371628165e-05,
+      "policy_ik_residual_mean": 2.6360197580288514e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    }
+  ],
+  "aggregate": {
+    "eef_deviation_mean_m": 0.2860396206378937,
+    "limit_violation_rate": 0.0,
+    "any_unstable": false
+  }
+}

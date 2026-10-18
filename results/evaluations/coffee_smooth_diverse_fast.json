@@ -1,0 +1,91 @@
+{
+  "run_id": "coffee_smooth_diverse_fast",
+  "subset_name": "coffee_smooth_diverse_n50",
+  "mode": "teacher_forced",
+  "rolled_out_at": "2026-10-18T04:36:16.218656+00:00",
+  "gravity_compensation": true,
+  "episode_metrics": [
+    {
+      "episode_id": 215,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.257952481508255,
+      "eef_deviation_final_m": 0.28590506315231323,
+      "eef_deviation_max_m": 0.3101244866847992,
+      "demo_replay_ik_residual": 0.04087991639971733,
+      "policy_ik_residual_mean": 2.94004792067426e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 253,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.3087058663368225,
+      "eef_deviation_final_m": 0.3792512118816376,
+      "eef_deviation_max_m": 0.451238214969635,
+      "demo_replay_ik_residual": 5.25457835465204e-05,
+      "policy_ik_residual_mean": 3.161742370139109e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 394,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.26318398118019104,
+      "eef_deviation_final_m": 0.3343038856983185,
+      "eef_deviation_max_m": 0.3343038856983185,
+      "demo_replay_ik_residual": 2.6844247258850373e-05,
+      "policy_ik_residual_mean": 2.8298416054894915e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 72,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.2552029490470886,
+      "eef_deviation_final_m": 0.2864754796028137,
+      "eef_deviation_max_m": 0.295494019985199,
+      "demo_replay_ik_residual": 0.009813258424401283,
+      "policy_ik_residual_mean": 0.00015249309944920242,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 42,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.23993779718875885,
+      "eef_deviation_final_m": 0.27233555912971497,
+      "eef_deviation_max_m": 0.3096499741077423,
+      "demo_replay_ik_residual": 0.01204758882522583,
+      "policy_ik_residual_mean": 2.4654821118019754e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    }
+  ],
+  "aggregate": {
+    "eef_deviation_mean_m_mean": 0.2649966150522232,
+    "eef_deviation_mean_m_median": 0.257952481508255,
+    "eef_deviation_mean_m_max": 0.3087058663368225,
+    "eef_deviation_final_m_mean": 0.3116542398929596,
+    "eef_deviation_final_m_median": 0.2864754796028137,
+    "eef_deviation_final_m_max": 0.3792512118816376,
+    "eef_deviation_max_m_mean": 0.3401621162891388,
+    "eef_deviation_max_m_median": 0.3101244866847992,
+    "eef_deviation_max_m_max": 0.451238214969635,
+    "demo_replay_ik_residual_mean": 0.012564030736029963,
+    "demo_replay_ik_residual_median": 0.009813258424401283,
+    "demo_replay_ik_residual_max": 0.04087991639971733,
+    "policy_ik_residual_mean_mean": 3.072656217000258e-05,
+    "policy_ik_residual_mean_median": 2.94004792067426e-07,
+    "policy_ik_residual_mean_max": 0.00015249309944920242,
+    "policy_limit_violation_rate_mean": 0.0,
+    "policy_limit_violation_rate_median": 0.0,
+    "policy_limit_violation_rate_max": 0.0,
+    "policy_unstable_rate": 0.0,
+    "episodes_with_joint_limit_violation": 0,
+    "episode_count": 5,
+    "eef_deviation_mean_mm_mean": 264.9966150522232,
+    "eef_deviation_final_mm_mean": 311.6542398929596,
+    "eef_deviation_max_mm_mean": 340.1621162891388
+  },
+  "interpretation": "EEF deviation measures teacher-forced tracking against recorded poses. It is not a task-completion or real-robot success rate."
+}

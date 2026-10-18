@@ -100,3 +100,52 @@ class HydraLoader:
             "timestamp": episode["timestamp"].to_numpy(),
             "frame_index": episode["frame_index"].to_numpy(),
         }
+
+
+def load_frames(source):
+    """Load all local HYDRA parquet rows into a DataFrame."""
+    return HydraLoader(source).load_data()
+
+
+def build_episode_index(frames):
+    """Return one episode ID and task index per episode in ``frames``."""
+    return (
+        frames.groupby("episode_index", as_index=False, sort=True)
+        .agg(task_index=("task_index", "first"))
+        .rename(columns={"episode_index": "episode_id"})
+    )
+
+
+def episode_arrays(frames, episode_id):
+    """Return one episode's state and action arrays from loaded parquet rows."""
+    episode = frames[frames["episode_index"] == int(episode_id)].sort_values(
+        "frame_index"
+    )
+    if episode.empty:
+        raise KeyError(f"Episode {episode_id} was not found.")
+    return {
+        "episode_id": int(episode_id),
+        "task_index": int(episode["task_index"].iloc[0]),
+        "state": np.stack(episode["observation.state"].to_numpy()),
+        "action": np.stack(episode["action"].to_numpy()),
+        "timestamp": episode["timestamp"].to_numpy(),
+        "frame_index": episode["frame_index"].to_numpy(),
+    }
+
+
+def load_episodes(frames, episode_ids):
+    """Load multiple episodes from a previously loaded DataFrame."""
+    return [episode_arrays(frames, episode_id) for episode_id in episode_ids]
+
+
+def describe_action_space(frames):
+    """Summarize recorded command dimensions and their observed ranges."""
+    actions = np.stack(frames["action"].to_numpy())
+    return {
+        "num_frames": len(actions),
+        "action_dim": actions.shape[1],
+        "action_min": actions.min(axis=0).tolist(),
+        "action_max": actions.max(axis=0).tolist(),
+        "action_std": actions.std(axis=0).tolist(),
+        "suggested_action_mode": "delta",
+    }

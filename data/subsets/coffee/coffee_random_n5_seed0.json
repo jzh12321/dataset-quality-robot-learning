@@ -1,0 +1,15 @@
+{
+  "name": "coffee_random_n5_seed0",
+  "task": "coffee",
+  "task_index": 0,
+  "selection_method": "random",
+  "seed": 0,
+  "num_episodes": 5,
+  "episode_ids": [
+    232,
+    305,
+    367,
+    371,
+    513
+  ]
+}

@@ -3,6 +3,7 @@
 
     python scripts/06_rollout_policy.py --run results/policies/<run_id>
     python scripts/06_rollout_policy.py --run <run_id> --mode closed_loop
+    python scripts/06_rollout_policy.py --run <run_id> --visualize --episode-id 469
 
 Scoring is stage 07; this saves raw trajectories only.
 
@@ -30,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -39,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.data import hydra_loader as loader
 from src.data import hydra_schema
+from src.data.vision_dataset import HydraVisionDataset
 from src.policies.mlp_bc import load_checkpoint
 from src.rollout.mujoco_franka import FrankaEEFEnv
 
@@ -70,9 +73,14 @@ def replay_demo(env: FrankaEEFEnv, states: np.ndarray, actions: np.ndarray) -> d
     return _collect(records)
 
 
-def rollout(env, policy, states, *, closed_loop: bool, n_steps: int) -> dict:
+def rollout(env, policy, states, *, closed_loop: bool, n_steps: int,
+            viewer=None, vision_data=None, episode_id=None) -> dict:
     """Execute the policy's predicted delta poses."""
-    env.reset()
+    if viewer is None:
+        env.reset()
+    else:
+        with viewer.lock():
+            env.reset()
     records, predictions = [], []
     for step in range(n_steps):
         observation = (
@@ -80,10 +88,32 @@ def rollout(env, policy, states, *, closed_loop: bool, n_steps: int) -> dict:
             if closed_loop
             else hydra_schema.policy_observation(states[step])
         )
-        prediction = policy.predict(observation)
+        if vision_data is not None:
+            if closed_loop:
+                raise ValueError(
+                    "Visual closed-loop rollout needs rendered cameras in a scene "
+                    "containing the task objects. Use teacher_forced for now."
+                )
+            main_image, wrist_image = vision_data.get_images(episode_id, step)
+            prediction = policy.predict(main_image, wrist_image, observation)
+        else:
+            prediction = policy.predict(observation)
         delta_position, relative_rotation, gripper = hydra_schema.decode_target(prediction)
         predictions.append(prediction)
-        records.append(env.step_pose_delta(delta_position, relative_rotation, gripper))
+        if viewer is None:
+            record = env.step_pose_delta(delta_position, relative_rotation, gripper)
+        else:
+            with viewer.lock():
+                record = env.step_pose_delta(delta_position, relative_rotation, gripper)
+            records.append(record)
+            if not viewer.is_running():
+                break
+            viewer.sync()
+            time.sleep(1.0 / env.control_hz)
+            if records[-1]["unstable"]:
+                break
+            continue
+        records.append(record)
         if records[-1]["unstable"]:
             break
     out = _collect(records)
@@ -99,6 +129,10 @@ def main() -> None:
     parser.add_argument("--mode", choices=("teacher_forced", "closed_loop"),
                         default="teacher_forced")
     parser.add_argument("--episodes", type=int, default=5)
+    parser.add_argument("--episode-id", type=int, default=None,
+                        help="roll out this specific episode (must be in the run's subset)")
+    parser.add_argument("--visualize", action="store_true",
+                        help="show one policy episode live in the MuJoCo viewer")
     parser.add_argument("--max-steps", type=int, default=400)
     parser.add_argument("--model-path", default=None)
     parser.add_argument("--no-gravity-compensation", action="store_true")
@@ -112,9 +146,28 @@ def main() -> None:
     candidates = metadata.get("val_episode_ids") or metadata["episode_ids"]
     if not metadata.get("val_episode_ids"):
         print("  ! no held-out episodes; rolling out on TRAINING episodes")
-    episode_ids = candidates[: args.episodes]
+    if args.episode_id is not None:
+        if args.episode_id not in candidates:
+            raise SystemExit(
+                f"episode {args.episode_id} is not among this run's rollout episodes: {candidates}"
+            )
+        episode_ids = [args.episode_id]
+    elif args.visualize:
+        episode_ids = candidates[:1]
+    else:
+        episode_ids = candidates[: args.episodes]
 
     frames = loader.load_frames(source)
+    vision_data = None
+    if metadata.get("config", {}).get("model_type", "mlp") == "vision":
+        if args.mode == "closed_loop":
+            raise SystemExit(
+                "Visual closed-loop rollout is not available yet: the MuJoCo scene "
+                "needs rendered camera views and the task objects."
+            )
+        episode_data = loader.load_episodes(frames, episode_ids)
+        image_size = metadata.get("config", {}).get("image_size", [96, 128])
+        vision_data = HydraVisionDataset(source, episode_data, image_size=image_size)
     env = FrankaEEFEnv(
         model_path=args.model_path,
         gravity_compensation=not args.no_gravity_compensation,
@@ -127,15 +180,25 @@ def main() -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
     summaries = []
 
+    viewer_context = None
     for episode_id in episode_ids:
         episode = loader.episode_arrays(frames, episode_id)
         states, actions = episode["state"], episode["action"]
-        n = min(len(states), len(actions), args.max_steps)
+        # The policy target for row t uses state[t + 1], so the final row has
+        # no next-state target and is not a valid rollout input.
+        n = min(len(states), len(actions), args.max_steps) - 1
+        if n <= 0:
+            raise ValueError(f"Episode {episode_id} has no usable transitions")
         states, actions = states[:n], actions[:n]
 
         reference = replay_demo(env, states, actions)
+        if args.visualize:
+            import mujoco.viewer
+
+            viewer_context = mujoco.viewer.launch_passive(env.model, env.data)
         result = rollout(env, policy, states, closed_loop=args.mode == "closed_loop",
-                         n_steps=n)
+                         n_steps=n, viewer=viewer_context, vision_data=vision_data,
+                         episode_id=int(episode_id))
 
         steps = min(len(result["tcp_position"]), len(reference["tcp_position"]))
         deviation = np.linalg.norm(
@@ -166,6 +229,11 @@ def main() -> None:
               f"final {summary['eef_deviation_final_m']*1000:8.2f} mm | "
               f"demo_ik {summary['demo_replay_ik_residual']:.4f} | "
               f"limit {summary['policy_limit_violation_rate']:.2f}")
+
+    if viewer_context is not None:
+        viewer_context.close()
+    if vision_data is not None:
+        vision_data.close()
 
     out_metadata = {
         "run_id": metadata["run_id"],

@@ -1,0 +1,54 @@
+{
+  "run_id": "vision_smoke",
+  "subset_name": "coffee_random_n5_seed0",
+  "subset_path": "data\\subsets\\coffee\\coffee_random_n5_seed0.json",
+  "episode_ids": [
+    232,
+    305,
+    367,
+    371,
+    513
+  ],
+  "train_episode_ids": [
+    513,
+    371,
+    232,
+    305
+  ],
+  "val_episode_ids": [
+    367
+  ],
+  "seed": 0,
+  "source": "data/raw/stanford_hydra_dataset",
+  "config": {
+    "model_type": "vision",
+    "hidden_sizes": [
+      256,
+      128
+    ],
+    "dropout": 0.1,
+    "image_size": [
+      64,
+      80
+    ],
+    "epochs": 2,
+    "batch_size": 64,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "loss": "mse",
+    "val_fraction": 0.2,
+    "action_mode": "delta"
+  },
+  "obs_dim": 7,
+  "action_dim": 10,
+  "final": {
+    "epoch": 2,
+    "train_loss": 0.9783212028985205,
+    "val_loss": 0.7526734985614101,
+    "val_position_l1_m": 0.0033064861796616943
+  },
+  "stay_put_baseline": {
+    "position_l1_m": 0.003359091468155384,
+    "position_rmse_m": 0.004936885554343462
+  }
+}
