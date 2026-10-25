@@ -1,0 +1,57 @@
+{
+  "run_id": "full30_layernorm_seed0",
+  "subset_name": "coffee_random_n50_seed0",
+  "policy_run_dir": "results\\policies\\full30_layernorm_seed0",
+  "rolled_out_at": "2026-10-25T22:13:54.859050+00:00",
+  "mode": "closed_loop",
+  "visual_observation": "MuJoCo virtual overview and end-effector-tracking views; uncalibrated, no task objects",
+  "scene_type": "uncalibrated_coffee_geometry_proxy",
+  "proxy_task_definition": "cup settled in goal marker, TCP touches button within 5 cm, then cup remains in goal region for 3 simulated seconds",
+  "visual_debug_images": "results\\figures\\visual_proxy_debug\\full30_layernorm_seed0",
+  "reference": "demo absolute EEF poses from observation.state",
+  "gravity_compensation": true,
+  "mjcf": "C:\\Users\\jzh12\\Documents\\GitHub\\Veritas_AI_Project\\results\\scenes\\panda_coffee_proxy.xml",
+  "control_hz": 10.0,
+  "substeps": 50,
+  "seed": 0,
+  "episodes": [
+    {
+      "episode_id": 280,
+      "steps": 20,
+      "eef_deviation_mean_m": 0.05365777760744095,
+      "eef_deviation_final_m": 0.12318354099988937,
+      "eef_deviation_max_m": 0.12318354099988937,
+      "demo_initialization_ik_residual": 6.964388878814896e-05,
+      "policy_initialization_ik_residual": 6.964388878814896e-05,
+      "demo_replay_ik_residual": 0.012745280750095844,
+      "policy_ik_residual_mean": 0.009832637384533882,
+      "policy_limit_violation_rate": 0.3,
+      "policy_unstable": false,
+      "proxy_cup": {
+        "cup_position": [
+          0.4199890319704918,
+          0.2499715401482423,
+          0.29981372777809695
+        ],
+        "goal_position": [
+          0.52,
+          0.0,
+          0.242
+        ],
+        "goal_distance_xy_m": 0.26923589027149336,
+        "cup_speed_m_s": 0.010155405026278373,
+        "cup_in_goal_region": false,
+        "button_distance_m": 0.3458911182335103,
+        "button_pressed": false,
+        "brew_elapsed_s": 0.0,
+        "brew_complete": false,
+        "task_success": false
+      }
+    }
+  ],
+  "aggregate": {
+    "eef_deviation_mean_m": 0.05365777760744095,
+    "limit_violation_rate": 0.3,
+    "any_unstable": false
+  }
+}

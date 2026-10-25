@@ -1,0 +1,10 @@
+run_id,episodes_with_events,gripper_transition_count,close_transition_count,open_transition_count,eef_error_at_any_transition_mean_mm,eef_error_at_close_mean_mm,eef_error_at_open_mean_mm,predicted_gripper_matches_expert_at_transition_rate,interpretation
+coffee_random_n100_seed0_20261005T000301Z,5,24,14,10,313.51187070210773,296.54935455322266,337.2593933105469,0.7916666666666666,teacher-forced event-frame proxy; not object grasp/release success
+coffee_random_n50_seed0_fast,5,28,16,12,299.8199571881975,293.6197462081909,308.08690516153973,0.10714285714285714,teacher-forced event-frame proxy; not object grasp/release success
+coffee_random_n50_seed1_fast,5,26,15,11,253.3264934833233,254.82682393391926,251.28058832341975,0.4230769230769231,teacher-forced event-frame proxy; not object grasp/release success
+coffee_rough_diverse_fast,5,31,16,15,247.44318316059727,244.87814712524414,250.1792215983073,0.2903225806451613,teacher-forced event-frame proxy; not object grasp/release success
+coffee_rough_lowdiv_fast,5,28,15,13,318.69615391322543,307.1100331624349,332.0647547795222,0.32142857142857145,teacher-forced event-frame proxy; not object grasp/release success
+coffee_smooth_diverse_fast,5,22,13,9,264.2804544622248,262.521733210637,266.8208296034071,0.36363636363636365,teacher-forced event-frame proxy; not object grasp/release success
+coffee_smooth_lowdiv_fast,5,22,13,9,314.4689116044478,309.26539024939905,321.985109117296,0.36363636363636365,teacher-forced event-frame proxy; not object grasp/release success
+vision_smoke,1,5,3,2,381.6250061035156,393.34947204589844,364.0383071899414,0.6,teacher-forced event-frame proxy; not object grasp/release success
+vision_smoke_cached,1,5,3,2,355.4810104370117,376.21352132161456,324.3822441101074,0.6,teacher-forced event-frame proxy; not object grasp/release success

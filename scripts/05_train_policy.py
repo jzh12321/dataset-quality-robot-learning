@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
+import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -52,6 +53,8 @@ DEFAULTS = {
     "model_type": "vision",
     "hidden_sizes": [256, 256],
     "dropout": 0.0,
+    "normalization": "none",
+    "color_jitter": 0.0,
     "image_size": [96, 128],
     "epochs": 100,
     "patience": None,
@@ -116,7 +119,17 @@ def main() -> None:
     parser.add_argument("--task", type=int, default=0, help="task_index to sample from")
     parser.add_argument("--episodes", type=int, default=50, help="episodes in the subset")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--split-seed", type=int, default=None,
+                        help="seed for the train/validation episode split (defaults to --seed)")
     parser.add_argument("--config", type=Path, default=Path("configs/policy/mlp_bc.yaml"))
+    parser.add_argument("--epochs", type=int, default=None,
+                        help="override the epoch limit in the config (useful for short screening runs)")
+    parser.add_argument("--series-name", default="training",
+                        help="label for an experiment series shown in the overall progress bar")
+    parser.add_argument("--series-index", type=int, default=1,
+                        help="1-based run number within the series")
+    parser.add_argument("--series-total", type=int, default=1,
+                        help="planned number of runs in the series")
     parser.add_argument("--out", type=Path, default=Path("results/policies"))
     parser.add_argument("--subset-dir", type=Path, default=Path("data/subsets"))
     parser.add_argument("--device", default="cpu")
@@ -124,8 +137,15 @@ def main() -> None:
     parser.add_argument("--describe-actions", action="store_true",
                         help="print action-space diagnostics and exit")
     args = parser.parse_args()
+    split_seed = args.seed if args.split_seed is None else args.split_seed
+    if args.series_total < 1 or not 1 <= args.series_index <= args.series_total:
+        parser.error("require 1 <= --series-index <= --series-total")
 
     config = load_config(args.config if args.config and args.config.exists() else None)
+    if args.epochs is not None:
+        if args.epochs < 1:
+            parser.error("--epochs must be at least 1")
+        config["epochs"] = args.epochs
 
     print(f"Loading frames from {args.source} ...", flush=True)
     frames = loader.load_frames(args.source)
@@ -157,8 +177,15 @@ def main() -> None:
     # Use the explicit episode IDs; subset task labels are human-readable and
     # may differ from HYDRA's canonical full instruction string.
     episodes = loader.load_episodes(frames, episode_ids)
-    train_eps, val_eps = split_episodes(episodes, config["val_fraction"], args.seed)
+    train_eps, val_eps = split_episodes(episodes, config["val_fraction"], split_seed)
     print(f"  split by episode: {len(train_eps)} train / {len(val_eps)} val")
+
+    # Seed before constructing the model so initialization, as well as the
+    # training-time randomness, is controlled by --seed.
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(args.seed)
 
     if config["model_type"] == "vision":
         train_data = HydraVisionDataset(args.source, train_eps, image_size=config["image_size"])
@@ -168,6 +195,7 @@ def main() -> None:
         policy = VisionBCPolicy(
             action_dim=train_act.shape[1], state_dim=train_obs.shape[1],
             hidden_sizes=tuple(config["hidden_sizes"]), dropout=config["dropout"],
+            normalization=config["normalization"],
         )
         policy.fit_normalizer(train_obs, train_act)
         train_count = len(train_data)
@@ -209,6 +237,10 @@ def main() -> None:
         log_every=max(1, config["epochs"] // 10),
         **({"patience": config["patience"], "min_delta": config["min_delta"]}
            if config["model_type"] == "vision" else {}),
+        **({"color_jitter": config["color_jitter"]}
+           if config["model_type"] == "vision" else {}),
+        **({"series_name": args.series_name, "series_index": args.series_index,
+            "series_total": args.series_total} if config["model_type"] == "vision" else {}),
     )
     best_record = next((record for record in history if record.get("is_best")),
                        history[-1] if history else {})
@@ -226,6 +258,7 @@ def main() -> None:
         "train_episode_ids": [int(e["episode_id"]) for e in train_eps],
         "val_episode_ids": [int(e["episode_id"]) for e in val_eps],
         "seed": args.seed,
+        "split_seed": split_seed,
         "source": str(args.source),
         "config": config,
         "obs_dim": int(train_obs.shape[1]),

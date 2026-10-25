@@ -28,19 +28,28 @@ class _ImageEncoder(nn.Module):
 class VisionBCPolicy(nn.Module):
     """Main RGB + wrist RGB + 7-D state -> 10-D relative-pose target."""
 
-    def __init__(self, action_dim=10, state_dim=7, hidden_sizes=(512, 256), dropout=0.1):
+    def __init__(self, action_dim=10, state_dim=7, hidden_sizes=(512, 256), dropout=0.1,
+                 normalization="none"):
         super().__init__()
         self.action_dim = int(action_dim)
         self.state_dim = int(state_dim)
         self.hidden_sizes = tuple(int(x) for x in hidden_sizes)
         self.dropout = float(dropout)
+        if normalization not in ("none", "layernorm", "batchnorm"):
+            raise ValueError("normalization must be none, layernorm, or batchnorm")
+        self.normalization = normalization
         self.main_encoder = _ImageEncoder()
         self.wrist_encoder = _ImageEncoder()
         self.state_encoder = nn.Sequential(nn.Linear(state_dim, 64), nn.ReLU())
         layers = []
         prev = 128 * 2 * 2 * 2 + 64
         for width in self.hidden_sizes:
-            layers += [nn.Linear(prev, width), nn.ReLU()]
+            layers.append(nn.Linear(prev, width))
+            if normalization == "layernorm":
+                layers.append(nn.LayerNorm(width))
+            elif normalization == "batchnorm":
+                layers.append(nn.BatchNorm1d(width))
+            layers.append(nn.ReLU())
             if dropout > 0:
                 layers.append(nn.Dropout(dropout))
             prev = width
@@ -92,15 +101,39 @@ class VisionBCPolicy(nn.Module):
         return self(main_t, wrist_t, state_t).squeeze(0).cpu().numpy()
 
 
-def _epoch(policy, dataset, *, batch_size, device, optimizer=None, loss_kind="mse"):
+def _augment_color(main, wrist, strength):
+    """Apply mild, shared per-example brightness/contrast changes to both views."""
+    if strength <= 0:
+        return main, wrist
+    batch = main.shape[0]
+    device = main.device
+    brightness = 1.0 + (torch.rand(batch, 1, 1, 1, device=device) * 2 - 1) * strength
+    contrast = 1.0 + (torch.rand(batch, 1, 1, 1, device=device) * 2 - 1) * strength
+
+    def transform(image):
+        mean = image.mean(dim=(-2, -1), keepdim=True)
+        return ((image - mean) * contrast + mean).mul(brightness).clamp_(0.0, 1.0)
+
+    return transform(main), transform(wrist)
+
+
+def _epoch(policy, dataset, *, batch_size, device, optimizer=None, loss_kind="mse",
+           color_jitter=0.0):
     training = optimizer is not None
     policy.train(training)
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=training, num_workers=0)
+    has_batchnorm = any(isinstance(layer, nn.BatchNorm1d) for layer in policy.modules())
+    drop_singleton_batch = (
+        training and has_batchnorm and len(dataset) % batch_size == 1
+    )
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=training, num_workers=0,
+                        drop_last=drop_singleton_batch)
     total, count, position_error = 0.0, 0, 0.0
     context = torch.enable_grad() if training else torch.no_grad()
     with context:
         for batch_index, (main, wrist, state, target) in enumerate(loader, start=1):
             main, wrist, state, target = [x.to(device) for x in (main, wrist, state, target)]
+            if training and color_jitter:
+                main, wrist = _augment_color(main, wrist, color_jitter)
             # Reuse one forward pass for both the optimization loss and the
             # position diagnostic; evaluating the image encoders twice per
             # batch unnecessarily doubled the dominant compute cost.
@@ -134,6 +167,7 @@ def train_vision_bc(
     policy, train_dataset, val_dataset=None, *, epochs=100, batch_size=64,
     learning_rate=1e-4, weight_decay=1e-4, loss_kind="mse", seed=0,
     device="cpu", log_every=1, verbose=True, patience=None, min_delta=0.0,
+    color_jitter=0.0, series_name="training", series_index=1, series_total=1,
 ):
     """Train on on-demand camera batches; return per-epoch metrics."""
     torch.manual_seed(seed)
@@ -146,7 +180,8 @@ def train_vision_bc(
     stale_epochs = 0
     for epoch in range(1, epochs + 1):
         train_loss, _ = _epoch(policy, train_dataset, batch_size=batch_size,
-                               device=device, optimizer=optimizer, loss_kind=loss_kind)
+                               device=device, optimizer=optimizer, loss_kind=loss_kind,
+                               color_jitter=color_jitter)
         record = {"epoch": epoch, "train_loss": train_loss}
         if val_dataset is not None and len(val_dataset):
             val_loss, pos_l1 = _epoch(policy, val_dataset, batch_size=batch_size,
@@ -167,7 +202,13 @@ def train_vision_bc(
             stale_epochs += 1
         history.append(record)
         if verbose and (epoch % log_every == 0 or epoch == epochs):
-            msg = f"  epoch {epoch:4d}/{epochs} | train {train_loss:.6f}"
+            total_fraction = ((series_index - 1) + epoch / epochs) / series_total
+            width = 20
+            filled = min(width, int(total_fraction * width))
+            bar = "#" * filled + "-" * (width - filled)
+            msg = (f"  [{bar}] {total_fraction * 100:5.1f}% {series_name} "
+                   f"run {series_index}/{series_total} | epoch {epoch:4d}/{epochs} "
+                   f"| train {train_loss:.6f}")
             if "val_loss" in record:
                 msg += f" | val {record['val_loss']:.6f} | pos_L1 {record['val_position_l1_m']*1000:.3f}mm"
             print(msg, flush=True)
@@ -183,6 +224,17 @@ def train_vision_bc(
         policy.load_state_dict(best_state)
     for record in history:
         record["is_best"] = record["epoch"] == best_epoch
+    if verbose:
+        completed_fraction = series_index / series_total
+        width = 20
+        filled = min(width, int(completed_fraction * width))
+        bar = "#" * filled + "-" * (width - filled)
+        print(
+            f"  [{bar}] {completed_fraction * 100:5.1f}% {series_name} "
+            f"run {series_index}/{series_total} complete "
+            f"({len(history)}/{epochs} epochs)",
+            flush=True,
+        )
     return history
 
 
@@ -197,6 +249,7 @@ def save_vision_checkpoint(path, policy, metadata):
             "state_dim": policy.state_dim,
             "hidden_sizes": list(policy.hidden_sizes),
             "dropout": policy.dropout,
+            "normalization": policy.normalization,
         },
         "metadata": metadata,
     }, path)

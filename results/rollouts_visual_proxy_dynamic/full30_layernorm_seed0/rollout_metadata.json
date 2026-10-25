@@ -1,0 +1,50 @@
+{
+  "run_id": "full30_layernorm_seed0",
+  "subset_name": "coffee_random_n50_seed0",
+  "policy_run_dir": "results\\policies\\full30_layernorm_seed0",
+  "rolled_out_at": "2026-10-25T22:06:57.192604+00:00",
+  "mode": "closed_loop",
+  "visual_observation": "MuJoCo virtual overview and end-effector-tracking views; uncalibrated, no task objects",
+  "scene_type": "uncalibrated_coffee_geometry_proxy",
+  "reference": "demo absolute EEF poses from observation.state",
+  "gravity_compensation": true,
+  "mjcf": "C:\\Users\\jzh12\\Documents\\GitHub\\Veritas_AI_Project\\results\\scenes\\panda_coffee_proxy.xml",
+  "control_hz": 10.0,
+  "substeps": 50,
+  "seed": 0,
+  "episodes": [
+    {
+      "episode_id": 280,
+      "steps": 60,
+      "eef_deviation_mean_m": 0.18611210584640503,
+      "eef_deviation_final_m": 0.3863917887210846,
+      "eef_deviation_max_m": 0.3863917887210846,
+      "demo_initialization_ik_residual": 6.964388878814896e-05,
+      "policy_initialization_ik_residual": 6.964388878814896e-05,
+      "demo_replay_ik_residual": 0.0049769580364227295,
+      "policy_ik_residual_mean": 0.00907976645976305,
+      "policy_limit_violation_rate": 0.3,
+      "policy_unstable": false,
+      "proxy_cup": {
+        "cup_position": [
+          0.4199947378381879,
+          0.2499745989022749,
+          0.29981405329726174
+        ],
+        "goal_position": [
+          0.42,
+          -0.25,
+          0.242
+        ],
+        "goal_distance_xy_m": 0.49997459892996665,
+        "cup_speed_m_s": 0.003962809200123769,
+        "cup_in_goal_region": false
+      }
+    }
+  ],
+  "aggregate": {
+    "eef_deviation_mean_m": 0.18611210584640503,
+    "limit_violation_rate": 0.3,
+    "any_unstable": false
+  }
+}

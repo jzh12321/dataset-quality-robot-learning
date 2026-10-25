@@ -1,0 +1,130 @@
+{
+  "run_id": "full30_baseline_seed0",
+  "subset_name": "coffee_random_n50_seed0",
+  "policy_run_dir": "results\\policies\\full30_baseline_seed0",
+  "rolled_out_at": "2026-10-25T21:05:52.549952+00:00",
+  "mode": "teacher_forced",
+  "reference": "demo absolute EEF poses from observation.state",
+  "gravity_compensation": true,
+  "mjcf": "C:\\Users\\jzh12\\.cache\\robot_descriptions\\mujoco_menagerie\\franka_emika_panda\\panda.xml",
+  "control_hz": 10.0,
+  "substeps": 50,
+  "seed": 0,
+  "episodes": [
+    {
+      "episode_id": 280,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.28535598516464233,
+      "eef_deviation_final_m": 0.3267500102519989,
+      "eef_deviation_max_m": 0.3555549681186676,
+      "demo_replay_ik_residual": 0.00962878204882145,
+      "policy_ik_residual_mean": 0.019921481609344482,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 300,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.32950887084007263,
+      "eef_deviation_final_m": 0.43675047159194946,
+      "eef_deviation_max_m": 0.46014559268951416,
+      "demo_replay_ik_residual": 8.58024213812314e-06,
+      "policy_ik_residual_mean": 0.017520178109407425,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 378,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.3505890369415283,
+      "eef_deviation_final_m": 0.4941774606704712,
+      "eef_deviation_max_m": 0.5026400089263916,
+      "demo_replay_ik_residual": 9.961087926058099e-06,
+      "policy_ik_residual_mean": 0.037322256714105606,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 97,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.28360679745674133,
+      "eef_deviation_final_m": 0.3697362542152405,
+      "eef_deviation_max_m": 0.3697362542152405,
+      "demo_replay_ik_residual": 2.614251025079284e-05,
+      "policy_ik_residual_mean": 1.2592674920597346e-06,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 38,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.2898222506046295,
+      "eef_deviation_final_m": 0.3423444926738739,
+      "eef_deviation_max_m": 0.4011683166027069,
+      "demo_replay_ik_residual": 8.891620382200927e-06,
+      "policy_ik_residual_mean": 3.039187504327856e-06,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 65,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.28235992789268494,
+      "eef_deviation_final_m": 0.39134538173675537,
+      "eef_deviation_max_m": 0.4272441864013672,
+      "demo_replay_ik_residual": 0.013131626881659031,
+      "policy_ik_residual_mean": 0.6811844706535339,
+      "policy_limit_violation_rate": 0.11027568922305764,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 371,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.2584378719329834,
+      "eef_deviation_final_m": 0.3902375400066376,
+      "eef_deviation_max_m": 0.3902375400066376,
+      "demo_replay_ik_residual": 8.36816161609022e-06,
+      "policy_ik_residual_mean": 0.005519377999007702,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 305,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.2628650665283203,
+      "eef_deviation_final_m": 0.388325035572052,
+      "eef_deviation_max_m": 0.388325035572052,
+      "demo_replay_ik_residual": 4.3533433199627325e-05,
+      "policy_ik_residual_mean": 3.1749308959660993e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 284,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.26375770568847656,
+      "eef_deviation_final_m": 0.40865349769592285,
+      "eef_deviation_max_m": 0.40865349769592285,
+      "demo_replay_ik_residual": 7.962936251715291e-06,
+      "policy_ik_residual_mean": 2.956901141715207e-07,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    },
+    {
+      "episode_id": 326,
+      "steps": 399,
+      "eef_deviation_mean_m": 0.35897448658943176,
+      "eef_deviation_final_m": 0.45930954813957214,
+      "eef_deviation_max_m": 0.5427557826042175,
+      "demo_replay_ik_residual": 0.009815987199544907,
+      "policy_ik_residual_mean": 0.02854994684457779,
+      "policy_limit_violation_rate": 0.0,
+      "policy_unstable": false
+    }
+  ],
+  "aggregate": {
+    "eef_deviation_mean_m": 0.2965277999639511,
+    "limit_violation_rate": 0.011027568922305764,
+    "any_unstable": false
+  }
+}

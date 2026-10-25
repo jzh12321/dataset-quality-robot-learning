@@ -1,0 +1,16 @@
+# LayerNorm ablation; all other training settings match the fast config.
+model_type: vision
+image_size: [64, 80]
+hidden_sizes: [256, 128]
+dropout: 0.1
+normalization: layernorm
+color_jitter: 0.0
+epochs: 30
+patience: 5
+min_delta: 0.0001
+batch_size: 128
+learning_rate: 0.0001
+weight_decay: 0.0001
+loss: mse
+val_fraction: 0.2
+action_mode: delta

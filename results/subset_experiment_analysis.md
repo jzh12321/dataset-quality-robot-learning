@@ -26,7 +26,7 @@ Across these runs, mean teacher-forced EEF deviation was 278.9 mm. This metric m
 
 ## Scope and remaining work
 
-- The 6 completed vision runs use the same architecture, settings, model seed, and 40/10 episode split.
+- The 6 completed vision runs use the same architecture/settings and a 40/10 split rule. Their configured seed was 0, but older code seeded after model construction, so initial weights were not reliably matched.
 - Completed planned subsets: 6 of 6. Remaining: none.
 - The 100-episode numeric MLP pilot and 30-episode pilots use different inputs, model settings, and training budgets; do not combine them with the vision comparison.
 - The scorer dataset has 6 compatible vision rows. This is too small for meaningful scorer training or held-out evaluation.

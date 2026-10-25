@@ -1,0 +1,56 @@
+{
+  "run_id": "full30_layernorm_seed0",
+  "subset_name": "coffee_random_n50_seed0",
+  "policy_run_dir": "results\\policies\\full30_layernorm_seed0",
+  "rolled_out_at": "2026-10-25T22:10:31.251160+00:00",
+  "mode": "closed_loop",
+  "visual_observation": "MuJoCo virtual overview and end-effector-tracking views; uncalibrated, no task objects",
+  "scene_type": "uncalibrated_coffee_geometry_proxy",
+  "proxy_task_definition": "cup settled in goal marker, TCP touches button within 5 cm, then cup remains in goal region for 3 simulated seconds",
+  "reference": "demo absolute EEF poses from observation.state",
+  "gravity_compensation": true,
+  "mjcf": "C:\\Users\\jzh12\\Documents\\GitHub\\Veritas_AI_Project\\results\\scenes\\panda_coffee_proxy.xml",
+  "control_hz": 10.0,
+  "substeps": 50,
+  "seed": 0,
+  "episodes": [
+    {
+      "episode_id": 280,
+      "steps": 100,
+      "eef_deviation_mean_m": 0.28410157561302185,
+      "eef_deviation_final_m": 0.5502826571464539,
+      "eef_deviation_max_m": 0.5502826571464539,
+      "demo_initialization_ik_residual": 6.964388878814896e-05,
+      "policy_initialization_ik_residual": 6.964388878814896e-05,
+      "demo_replay_ik_residual": 0.0029862835071980953,
+      "policy_ik_residual_mean": 0.1981242597103119,
+      "policy_limit_violation_rate": 0.26,
+      "policy_unstable": false,
+      "proxy_cup": {
+        "cup_position": [
+          0.4199822307912216,
+          0.24997280169247332,
+          0.29981378777940687
+        ],
+        "goal_position": [
+          0.52,
+          0.0,
+          0.242
+        ],
+        "goal_distance_xy_m": 0.2692395879945686,
+        "cup_speed_m_s": 0.005977702804751887,
+        "cup_in_goal_region": false,
+        "button_distance_m": 0.6731386274372645,
+        "button_pressed": false,
+        "brew_elapsed_s": 0.0,
+        "brew_complete": false,
+        "task_success": false
+      }
+    }
+  ],
+  "aggregate": {
+    "eef_deviation_mean_m": 0.28410157561302185,
+    "limit_violation_rate": 0.26,
+    "any_unstable": false
+  }
+}

@@ -171,6 +171,10 @@ class FrankaEEFEnv:
         self.model = mujoco.MjModel.from_xml_path(str(self.model_path))
         self.gravity_compensation = gravity_compensation
         self.data = mujoco.MjData(self.model)
+        self._vision_renderer = None
+        self._vision_render_size = None
+        self._main_view_camera = None
+        self._wrist_view_camera = None
 
         self.eef_body_id = self._require(mujoco.mjtObj.mjOBJ_BODY, eef_body, "body")
         self.arm_joint_ids = [
@@ -197,6 +201,8 @@ class FrankaEEFEnv:
         # Physics steps per control step.
         self.control_hz = control_hz
         self.n_substeps = max(1, int(round((1.0 / control_hz) / self.model.opt.timestep)))
+        self._proxy_button_pressed = False
+        self._proxy_brew_elapsed = 0.0
 
         self._jacp = np.zeros((3, self.model.nv))
         self._jacr = np.zeros((3, self.model.nv))
@@ -265,7 +271,48 @@ class FrankaEEFEnv:
             self.data.ctrl[actuator] = self.data.qpos[address]
         self.data.qfrc_applied[:] = 0.0
         self._command_position, self._command_rotvec = self.tcp_pose()
+        self._proxy_button_pressed = False
+        self._proxy_brew_elapsed = 0.0
         return self.arm_qpos
+
+    def reset_to_hydra_state(self, state: np.ndarray) -> float:
+        """Initialize the arm at a recorded HYDRA EEF pose using IK.
+
+        This is a kinematic reset: it places the arm at the episode's initial
+        observation without replaying an extra control step. Returns the
+        residual from solving that initial pose.
+        """
+        state = np.asarray(state, dtype=float).reshape(-1)
+        if state.size < hydra_schema.STATE_DIM:
+            raise ValueError(
+                f"expected a {hydra_schema.STATE_DIM}-D HYDRA state, got {state.size}"
+            )
+        self.reset()
+        target_position = hydra_schema.state_position(state)
+        target_rotvec = rotation_matrix_to_rotvec(hydra_schema.state_rotation(state))
+        # Episode starts may be far from the model keyframe. Match the transfer
+        # diagnostic's high-iteration solve rather than the 6-iteration online
+        # control budget, then restore that budget for normal rollout steps.
+        control_ik_iterations = self.ik_iterations
+        try:
+            self.ik_iterations = max(control_ik_iterations, 60)
+            residual = self._ik_step(target_position, target_rotvec)
+        finally:
+            self.ik_iterations = control_ik_iterations
+
+        # HYDRA stores total finger width; Panda has two symmetric finger qpos.
+        if self.model.nq >= 9:
+            half_width = np.clip(hydra_schema.state_gripper_width(state), 0.0, 0.08) / 2.0
+            self.data.qpos[7:9] = half_width
+        mujoco.mj_forward(self.model, self.data)
+        for actuator, address in zip(self.arm_actuator_ids, self.arm_qpos_adr):
+            self.data.ctrl[actuator] = self.data.qpos[address]
+        if self.gripper_actuator_id is not None:
+            low, high = self.model.actuator_ctrlrange[self.gripper_actuator_id]
+            width = np.clip(hydra_schema.state_gripper_width(state), 0.0, 0.08)
+            self.data.ctrl[self.gripper_actuator_id] = low + (high - low) * width / 0.08
+        self._command_position, self._command_rotvec = self.tcp_pose()
+        return residual
 
     # -- control ----------------------------------------------------------
     def _target_pose(self, action: np.ndarray):
@@ -338,6 +385,58 @@ class FrankaEEFEnv:
             return 0.0
         return float(self.data.qpos[7] + self.data.qpos[8])
 
+    def proxy_cup_status(self) -> dict | None:
+        """Return proxy cup position and distance to its marker, if present."""
+        cup_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "proxy_cup")
+        goal_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "proxy_cup_goal")
+        if cup_id < 0 or goal_id < 0:
+            return None
+        cup_position = self.data.xpos[cup_id].copy()
+        goal_position = self.data.xpos[goal_id].copy()
+        distance = float(np.linalg.norm(cup_position[:2] - goal_position[:2]))
+        cup_joint = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT,
+                                      "proxy_cup_free")
+        cup_speed = 0.0
+        if cup_joint >= 0:
+            dof = self.model.jnt_dofadr[cup_joint]
+            cup_speed = float(np.linalg.norm(self.data.qvel[dof:dof + 6]))
+        near_table_height = abs(float(cup_position[2]) - 0.30) <= 0.03
+        return {
+            "cup_position": cup_position.tolist(),
+            "goal_position": goal_position.tolist(),
+            "goal_distance_xy_m": distance,
+            "cup_speed_m_s": cup_speed,
+            "cup_in_goal_region": (
+                distance <= 0.075 and near_table_height and cup_speed <= 0.10
+            ),
+        }
+
+    def step_proxy_coffee_task(self, dt: float) -> dict | None:
+        """Advance the simple cup-place, button-touch, and brew proxy task."""
+        cup = self.proxy_cup_status()
+        button_id = mujoco.mj_name2id(
+            self.model, mujoco.mjtObj.mjOBJ_GEOM, "proxy_machine_button"
+        )
+        if cup is None or button_id < 0:
+            return None
+        tcp_position, _ = self.tcp_pose()
+        button_position = self.data.geom_xpos[button_id].copy()
+        button_distance = float(np.linalg.norm(tcp_position - button_position))
+        if button_distance <= 0.05:
+            self._proxy_button_pressed = True
+        if self._proxy_button_pressed and cup["cup_in_goal_region"]:
+            self._proxy_brew_elapsed += max(0.0, float(dt))
+        else:
+            self._proxy_brew_elapsed = 0.0
+        cup.update(
+            button_distance_m=button_distance,
+            button_pressed=self._proxy_button_pressed,
+            brew_elapsed_s=self._proxy_brew_elapsed,
+            brew_complete=self._proxy_brew_elapsed >= 3.0,
+            task_success=self._proxy_brew_elapsed >= 3.0,
+        )
+        return cup
+
     def hydra_observation(self) -> np.ndarray:
         """Simulator state in HYDRA's observation format, dead dim dropped.
 
@@ -350,6 +449,59 @@ class FrankaEEFEnv:
         euler = hydra_schema.matrix_to_euler(rotvec_to_matrix(rotvec))
         full = np.concatenate([position, euler, [0.0], [self.gripper_width()]])
         return hydra_schema.policy_observation(full)
+
+    def render_vision_views(self, image_size=(64, 80)) -> tuple[np.ndarray, np.ndarray]:
+        """Render overview and wrist RGB views.
+
+        If the MJCF defines ``proxy_wrist_camera``, use it; otherwise fall back
+        to a camera that tracks the hand body. Neither is calibrated to HYDRA.
+        """
+        height, width = (int(image_size[0]), int(image_size[1]))
+        if height < 1 or width < 1:
+            raise ValueError("image_size dimensions must be positive")
+        if self._vision_renderer is None or self._vision_render_size != (height, width):
+            if self._vision_renderer is not None:
+                self._vision_renderer.close()
+            self._vision_renderer = mujoco.Renderer(
+                self.model, height=height, width=width
+            )
+            self._vision_render_size = (height, width)
+
+            main = mujoco.MjvCamera()
+            main.type = mujoco.mjtCamera.mjCAMERA_FREE
+            main.lookat[:] = (0.38, 0.0, 0.36)
+            main.distance = 1.35
+            main.azimuth = 135.0
+            main.elevation = -25.0
+            self._main_view_camera = main
+
+            wrist = mujoco.MjvCamera()
+            wrist_id = mujoco.mj_name2id(
+                self.model, mujoco.mjtObj.mjOBJ_CAMERA, "proxy_wrist_camera"
+            )
+            if wrist_id >= 0:
+                wrist.type = mujoco.mjtCamera.mjCAMERA_FIXED
+                wrist.fixedcamid = wrist_id
+            else:
+                wrist.type = mujoco.mjtCamera.mjCAMERA_TRACKING
+                wrist.trackbodyid = self.eef_body_id
+                wrist.distance = 0.42
+                wrist.azimuth = 180.0
+                wrist.elevation = -15.0
+            self._wrist_view_camera = wrist
+
+        self._vision_renderer.update_scene(self.data, camera=self._main_view_camera)
+        main_image = self._vision_renderer.render()
+        self._vision_renderer.update_scene(self.data, camera=self._wrist_view_camera)
+        wrist_image = self._vision_renderer.render()
+        return main_image, wrist_image
+
+    def close(self) -> None:
+        """Release optional offscreen rendering resources."""
+        if self._vision_renderer is not None:
+            self._vision_renderer.close()
+            self._vision_renderer = None
+            self._vision_render_size = None
 
     def step_pose_delta(self, delta_position, relative_rotation, gripper) -> dict:
         """Advance the command by a position delta and a relative rotation.

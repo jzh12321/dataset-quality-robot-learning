@@ -29,13 +29,14 @@ Camera frames are decoded and aligned with state/action records by episode and f
 - Added `scripts/record_policy_result.py` to fill the experiment CSV from saved checkpoints, subset metrics, and rollout evaluations.
 - Added `scripts/08_build_scorer_dataset.py` to produce numeric inputs and training/validation loss targets for a future dataset-quality scorer. This builds the table only; it does not train a scorer.
 - Added `scripts/11_analyze_experiments.py` and `results/subset_experiment_analysis.md` to summarize completed runs without retraining.
+- Added a `--epochs` override to Stage 05 and `scripts/14_record_screening_result.py` with a separate `results/model_screening_results.csv` so short ablation runs can be compared without mixing them into the completed subset table.
 - Added `configs/policy/vision_subset_fast.yaml` for a common comparison setup: 64 x 80 images, hidden sizes [256, 128], dropout 0.1, batch size 128, learning rate 0.0001, weight decay 0.0001, up to 30 epochs, early stopping patience 5, and model seed 0.
 - Added six 50-episode coffee subset definitions and Stage 04 characterizations: smooth/diverse, smooth/low-diversity, rough/diverse, rough/low-diversity, and two random controls.
 - Added exploratory policy modules for Gaussian, mixture-density, recurrent, and transformer BC. The six results below are from the vision BC model, not those alternative policy types.
 
 ## Completed results
 
-All six runs used the same vision model, seed, and episode split. Smoothness is mean distance between consecutive action vectors (lower is smoother); diversity is action variance (higher is more diverse). Losses are normalized policy losses. Position L1 and EEF deviation are in millimeters.
+All six runs used the same vision model and episode split rule, and recorded configured model seed 0. A reproducibility issue was found afterward: the old training script set the torch seed after model construction, so initial weights were not reliably controlled. New runs now seed before constructing the model. Treat the original six as a pilot, not a strictly seed-matched comparison. Smoothness is mean distance between consecutive action vectors (lower is smoother); diversity is action variance (higher is more diverse). Losses are normalized policy losses. Position L1 and EEF deviation are in millimeters.
 
 | Dataset subset | Smoothness | Diversity | Train loss | Validation loss | Best epoch | Validation position L1 | Mean rollout EEF deviation | Final deviation | Joint-limit violation rate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -58,9 +59,21 @@ The rollout deviation measures how far the simulated end-effector tracking diver
 
 The scorer dataset now has six rows mapping pre-training subset/model attributes to training and validation loss. Six rows are enough to confirm the data-generation path, but not enough to train and evaluate a reliable scorer. Avoid a random row split because subsets from the same task can share episodes; a useful scorer needs more independent subsets/tasks and repeated policy seeds, with evaluation held out by subset/task/dataset.
 
+## Additional no-retraining diagnostics
+
+`scripts/12_analyze_gripper_events.py` analyzes already-saved rollout files. It measures EEF tracking error at the demonstration's open/close command transitions and whether the predicted gripper command matches the demonstration at those frames. The output is `results/evaluations/gripper_event_metrics.csv`. Across the six main runs, event-frame EEF error remains large (roughly 247–319 mm), and exact-frame gripper-command agreement is inconsistent. This may help identify grasp/release timing problems, but it is not a task-success score: rollouts are teacher-forced, and the dataset does not label object grasp success.
+
+The training logs also let us inspect early stopping without another run. Four runs ended with a validation loss 0.002–0.007 above their best checkpoint; two ended at their best epoch. The best-checkpoint restore therefore avoids keeping a slightly worse final epoch in several runs, but this does not prove dropout or weight decay helped because neither was ablated. Batch normalization, layer normalization, and image augmentation were not used in the six reported runs.
+
+For a later image-size comparison, `configs/policy/vision_subset_96x128.yaml` keeps the fast configuration fixed and changes only image size from 64 x 80 to 96 x 128. Compare it on the same subset, split, and model seed; it has not been trained yet.
+
 The completed six-subset pilot does not require more training to report. The next meaningful technical evaluation is to create a task scene with objects and camera observations, define a coffee-task success criterion, and evaluate the policy closed-loop. For stronger dataset-quality conclusions, repeat the subset comparisons with additional model seeds and tasks.
 
 ## Reproduce the experiment
+
+Trained checkpoints are saved as `results/policies/<run_id>/policy.pt`; the
+matching `config.json`, subset definition, and per-epoch `train_log.csv` are
+saved alongside them.
 
 Train a subset with the common configuration:
 

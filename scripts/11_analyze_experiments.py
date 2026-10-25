@@ -109,7 +109,7 @@ def build_report(results_path: Path) -> str:
         "",
         "## Scope and remaining work",
         "",
-        f"- The {len(vision50)} completed vision runs use the same architecture, settings, model seed, and 40/10 episode split.",
+        f"- The {len(vision50)} completed vision runs use the same architecture/settings and a 40/10 split rule. Their configured seed was 0, but older code seeded after model construction, so initial weights were not reliably matched.",
         f"- Completed planned subsets: {len(completed_ids & planned)} of {len(planned)}. Remaining: "
         + (", ".join(remaining) if remaining else "none") + ".",
         "- The 100-episode numeric MLP pilot and 30-episode pilots use different inputs, model settings, and training budgets; do not combine them with the vision comparison.",
