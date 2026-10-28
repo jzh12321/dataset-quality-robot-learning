@@ -153,6 +153,9 @@ class FrankaEEFEnv:
         max_joint_step: float = 0.15,
         gravity_compensation: bool = True,
         seed: int = 0,
+        cup_position_jitter: float = 0.0,
+        gripper_mode: str = "binary",
+        gripper_closed_width: float = 0.0,
     ):
         if action_mode not in ("delta", "absolute"):
             raise ValueError(
@@ -166,6 +169,16 @@ class FrankaEEFEnv:
         self.max_joint_step = max_joint_step
         self.tcp_offset = np.asarray(tcp_offset, dtype=float)
         self.rng = np.random.default_rng(seed)
+        self.cup_position_jitter = float(cup_position_jitter)
+        if self.cup_position_jitter < 0.0:
+            raise ValueError("cup_position_jitter must be non-negative")
+        if gripper_mode not in ("binary", "continuous"):
+            raise ValueError(
+                f"gripper_mode must be 'binary' or 'continuous', got {gripper_mode!r}")
+        self.gripper_mode = gripper_mode
+        # 0.0 reproduces the original full-close behaviour exactly.
+        self.gripper_closed_width = float(np.clip(
+            gripper_closed_width, 0.0, hydra_schema.GRIPPER_MAX_WIDTH))
 
         self.model_path = model_path or default_model_path()
         self.model = mujoco.MjModel.from_xml_path(str(self.model_path))
@@ -266,6 +279,7 @@ class FrankaEEFEnv:
             mujoco.mj_resetDataKeyframe(self.model, self.data, 0)
         elif qpos is not None:
             self.data.qpos[self.arm_qpos_adr] = np.asarray(qpos, dtype=float)
+        self._jitter_proxy_cup()
         mujoco.mj_forward(self.model, self.data)
         for actuator, address in zip(self.arm_actuator_ids, self.arm_qpos_adr):
             self.data.ctrl[actuator] = self.data.qpos[address]
@@ -274,6 +288,42 @@ class FrankaEEFEnv:
         self._proxy_button_pressed = False
         self._proxy_brew_elapsed = 0.0
         return self.arm_qpos
+
+    def _proxy_cup_qpos_adr(self) -> int:
+        """qpos address of the proxy cup's free joint, or -1 when absent."""
+        joint = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT,
+                                  "proxy_cup_free")
+        return -1 if joint < 0 else int(self.model.jnt_qposadr[joint])
+
+    def _jitter_proxy_cup(self) -> None:
+        """Randomize the cup's start position within the configured radius.
+
+        The keyframe pins the cup to one pose, so without this every episode
+        presents the object at identical pixels and a vision policy can reach
+        the goal by memorizing a constant rather than by perceiving the cup.
+        """
+        if self.cup_position_jitter <= 0.0:
+            return
+        address = self._proxy_cup_qpos_adr()
+        if address < 0:
+            return
+        offset = self.rng.uniform(-self.cup_position_jitter,
+                                  self.cup_position_jitter, size=2)
+        self.data.qpos[address:address + 2] += offset
+
+    def set_proxy_cup_xy(self, x: float, y: float) -> None:
+        """Place the cup explicitly; call after reset, before stepping.
+
+        Dataset generation needs reproducible object layouts, so a generator
+        can sample positions itself and set them rather than relying on the
+        environment's own jitter.
+        """
+        address = self._proxy_cup_qpos_adr()
+        if address < 0:
+            raise ValueError("model has no proxy_cup_free joint")
+        self.data.qpos[address] = float(x)
+        self.data.qpos[address + 1] = float(y)
+        mujoco.mj_forward(self.model, self.data)
 
     def reset_to_hydra_state(self, state: np.ndarray) -> float:
         """Initialize the arm at a recorded HYDRA EEF pose using IK.
@@ -369,15 +419,38 @@ class FrankaEEFEnv:
         return residual
 
     def _set_gripper(self, command: float) -> None:
-        """HYDRA's gripper command is binary {0=close, 1=open}; the Panda's
-        actuator takes 0..255. Anything in between is snapped, because the
-        dataset contains only the two values."""
+        """Drive the fingers to a target separation.
+
+        The actuator is a position servo whose ctrl range maps linearly to
+        finger separation, so the command sets where the fingers are asked to
+        go and the grip force is what the residual position error produces:
+        roughly 100 * (target - actual) / 2 newtons.
+
+        ``binary`` mode keeps HYDRA's {0=close, 1=open} convention, because the
+        dataset contains only those two values. A closed command drives to
+        ``gripper_closed_width`` rather than to zero. Asking for zero
+        separation means the error never closes while an object is held, so
+        the servo keeps pushing and squeezes it out -- measured on the proxy
+        cup as an ejection at 7.9 m/s with the arm stationary. Closing to just
+        inside the object's width leaves a bounded error instead, and contact
+        and friction still hold the object normally.
+
+        ``continuous`` mode reads the command as a fraction of the maximum
+        separation, which is closer to what HYDRA actually records: its
+        gripper *state* is a continuous width even though its action is not.
+        """
         if self.gripper_actuator_id is None:
             return
         low, high = self.model.actuator_ctrlrange[self.gripper_actuator_id]
         if high <= low:
             low, high = 0.0, 255.0
-        self.data.ctrl[self.gripper_actuator_id] = high if command > 0.5 else low
+        if self.gripper_mode == "continuous":
+            width = float(np.clip(command, 0.0, 1.0)) * hydra_schema.GRIPPER_MAX_WIDTH
+        else:
+            width = (hydra_schema.GRIPPER_MAX_WIDTH if command > 0.5
+                     else self.gripper_closed_width)
+        fraction = float(np.clip(width / hydra_schema.GRIPPER_MAX_WIDTH, 0.0, 1.0))
+        self.data.ctrl[self.gripper_actuator_id] = low + fraction * (high - low)
 
     def gripper_width(self) -> float:
         """Finger separation in metres, matching observation.state[7]."""

@@ -134,6 +134,11 @@ def main() -> None:
     parser.add_argument("--subset-dir", type=Path, default=Path("data/subsets"))
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--run-id", default=None)
+    parser.add_argument("--eval-episodes", type=Path, default=None,
+                        help="JSON of episode ids used as a FIXED evaluation set shared "
+                             "by every run. Without it each subset is scored on its own "
+                             "held-out episodes -- different episodes per subset, which "
+                             "confounds any comparison between them.")
     parser.add_argument("--describe-actions", action="store_true",
                         help="print action-space diagnostics and exit")
     args = parser.parse_args()
@@ -177,8 +182,29 @@ def main() -> None:
     # Use the explicit episode IDs; subset task labels are human-readable and
     # may differ from HYDRA's canonical full instruction string.
     episodes = loader.load_episodes(frames, episode_ids)
-    train_eps, val_eps = split_episodes(episodes, config["val_fraction"], split_seed)
-    print(f"  split by episode: {len(train_eps)} train / {len(val_eps)} val")
+
+    if args.eval_episodes:
+        # Fixed evaluation set: every policy is scored on the SAME episodes, so a
+        # difference in the reported loss or deviation is attributable to the
+        # training subset rather than to which episodes that subset happened to
+        # hold out. Selecting a subset for high action magnitude would otherwise
+        # also hand it intrinsically harder evaluation episodes.
+        payload = json.loads(args.eval_episodes.read_text())
+        eval_ids = payload["episode_ids"] if isinstance(payload, dict) else payload
+        overlap = sorted(set(eval_ids) & set(episode_ids))
+        if overlap:
+            raise SystemExit(
+                f"{len(overlap)} evaluation episodes are also in the training subset "
+                f"({overlap[:8]}...). The evaluation set must be disjoint from it."
+            )
+        train_eps = episodes
+        val_eps = loader.load_episodes(frames, eval_ids)
+        print(f"  fixed eval set: {len(train_eps)} train / {len(val_eps)} eval "
+              f"(shared across runs)")
+    else:
+        train_eps, val_eps = split_episodes(episodes, config["val_fraction"], split_seed)
+        print(f"  split by episode: {len(train_eps)} train / {len(val_eps)} val"
+              f"   ! per-subset eval set -- pass --eval-episodes to make runs comparable")
 
     # Seed before constructing the model so initialization, as well as the
     # training-time randomness, is controlled by --seed.
@@ -257,6 +283,7 @@ def main() -> None:
         "episode_ids": episode_ids,
         "train_episode_ids": [int(e["episode_id"]) for e in train_eps],
         "val_episode_ids": [int(e["episode_id"]) for e in val_eps],
+        "fixed_eval_set": bool(args.eval_episodes),
         "seed": args.seed,
         "split_seed": split_seed,
         "source": str(args.source),

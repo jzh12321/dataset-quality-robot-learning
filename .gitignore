@@ -90,3 +90,14 @@ results/rollouts/**
 # Tracked on purpose, no rule needed: data/processed/*.csv,
 # data/subsets/**/*.json, results/characterization/**, results/evaluations/**,
 # results/scorer/*.csv, results/figures/**
+
+# ============================================================================
+# results/scenes/ -- generated MuJoCo XML. build_coffee_proxy_scene() writes
+# these, and each one embeds an absolute meshdir pointing into the local
+# robot_descriptions cache, so they are machine-specific and regenerable.
+# Only the canonical panda_coffee_proxy.xml is tracked; the geometry probes
+# (_shape, _goal, _contact, _d60/_d120/_d300, _grasp_test, _hold_test) and
+# one-off variants are not.
+# ============================================================================
+results/scenes/_*.xml
+results/scenes/panda_coffee_reachable.xml

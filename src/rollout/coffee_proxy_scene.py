@@ -39,30 +39,42 @@ def build_coffee_proxy_scene(base_model_path, output_dir="results/scenes") -> Pa
         contype="1", conaffinity="1",
     )
 
+    # Geometry is constrained by the Panda's reach, not by realism. A button on
+    # a tall machine's front face sat 0.85 m from the base -- past the measured
+    # reach limit of x~0.50 -- so no pose could satisfy the 0.05 m press
+    # threshold and task_success could never fire for any policy. Moving the
+    # machine nearer instead put its collision box in the arm's path. A short
+    # machine with the button on top is reachable from above: all three task
+    # poses solve at 0.0 mm IK error.
     machine = ET.SubElement(worldbody, "body", name="proxy_coffee_machine",
-                            pos="0.72 0 0.49")
+                            pos="0.50 0 0.34")
     ET.SubElement(
         machine, "geom", name="proxy_machine_body", type="box",
-        size="0.11 0.14 0.25", rgba="0.12 0.13 0.15 1",
+        size="0.09 0.12 0.10", rgba="0.12 0.13 0.15 1",
         contype="1", conaffinity="1",
     )
     ET.SubElement(
         machine, "geom", name="proxy_machine_button", type="cylinder",
-        pos="-0.112 0 0.10", quat="0.7071068 0 0.7071068 0",
-        size="0.022 0.008", rgba="0.1 0.7 0.25 1",
+        pos="0 0 0.105", size="0.025 0.006", rgba="0.1 0.7 0.25 1",
         contype="0", conaffinity="0",
     )
 
     cup = ET.SubElement(worldbody, "body", name="proxy_cup", pos="0.42 0.25 0.30")
     ET.SubElement(cup, "freejoint", name="proxy_cup_free")
     ET.SubElement(
+        # The Panda gripper is commanded open/closed with nothing in between,
+        # and GRIPPER_MAX_WIDTH is 0.08. A 0.08-diameter cup therefore has no
+        # graspable finger separation: closing squeezes it out (measured final
+        # gap 0.6 mm, cup never leaves the table). At 0.06 diameter the fingers
+        # settle on the cup and it lifts.
         cup, "geom", name="proxy_cup_body", type="cylinder",
-        size="0.04 0.06", rgba="0.85 0.85 0.82 1",
+        size="0.03 0.055", rgba="0.85 0.85 0.82 1",
         density="300", friction="1.2 0.005 0.0001",
         contype="1", conaffinity="1",
     )
+    # Beside the machine, so a placed cup clears its footprint.
     target = ET.SubElement(worldbody, "body", name="proxy_cup_goal",
-                           pos="0.52 0 0.242")
+                           pos="0.45 -0.22 0.242")
     ET.SubElement(
         target, "geom", name="proxy_goal_marker", type="cylinder",
         size="0.075 0.002", rgba="0.1 0.35 0.95 0.8",
