@@ -12,7 +12,17 @@ before policy training.
 Held-out splits are by subset, task, or dataset -- not by row -- since subsets
 drawn from the same task share episodes.
 
-The dataset builder is ``scripts/08_build_scorer_dataset.py``. Scorer fitting
-and held-out evaluation remain future stages; the planned subset experiment is
-small and overlapping, so it is not enough by itself for a reliable scorer.
+The dataset builder for the HYDRA side is ``scripts/08_build_scorer_dataset.py``.
+On Push-T the rows come from ``scripts/21_pusht_scorer_sweep.py`` instead, and
+both fitting and held-out evaluation are done: ``scripts/24_pusht_export_scorer.py``
+fits ``DatasetScorer`` over 96 rows, compares it against chance and against a
+batch it never saw, and saves it to ``results/scorer/pusht_scorer.json``.
+
+The warning that stood here -- that a small overlapping subset experiment is not
+enough for a reliable scorer -- was correct, and it is why the first 40-subset
+attempt found nothing that replicated. What fixed it was varying subset size, so
+the subsets differ from one another by more than which 50 of 166 episodes they
+happened to draw.
 """
+
+from .dataset_scorer import DatasetScorer  # noqa: F401

@@ -1,0 +1,107 @@
+{
+  "properties": [
+    "steps",
+    "smoothness",
+    "diversity",
+    "efficiency",
+    "pause_frac",
+    "autocorr",
+    "multimodality",
+    "visual_eff_rank",
+    "support_gap"
+  ],
+  "size": {
+    "intercept": 0.15047801698195662,
+    "slope_log_n": 0.11597049027005568
+  },
+  "trend": {
+    "steps": {
+      "intercept": 121.89401723833737,
+      "slope_log_n": 0.44005527552673185
+    },
+    "smoothness": {
+      "intercept": 10.140760298924338,
+      "slope_log_n": -0.012442404776064122
+    },
+    "diversity": {
+      "intercept": 6325.712087898905,
+      "slope_log_n": -113.4990333077446
+    },
+    "efficiency": {
+      "intercept": 0.19795411059874116,
+      "slope_log_n": -0.010296190162217514
+    },
+    "pause_frac": {
+      "intercept": 0.049056120533309835,
+      "slope_log_n": -0.003629761177857825
+    },
+    "autocorr": {
+      "intercept": 0.9251655101755105,
+      "slope_log_n": -0.0020761787366123316
+    },
+    "multimodality": {
+      "intercept": 40.69378030106449,
+      "slope_log_n": -1.1084114059513306
+    },
+    "visual_eff_rank": {
+      "intercept": 3.529262795609735,
+      "slope_log_n": -0.036143221177016426
+    },
+    "support_gap": {
+      "intercept": 0.45599468758880074,
+      "slope_log_n": -0.06202057258999877
+    }
+  },
+  "centre": {
+    "steps": -2.5757174171303632e-14,
+    "smoothness": -3.3676765080296414e-15,
+    "diversity": -2.889540458757741e-12,
+    "efficiency": -9.642171320637753e-17,
+    "pause_frac": -1.6552153166612033e-17,
+    "autocorr": -6.696032617270475e-16,
+    "multimodality": -1.8947806286936004e-14,
+    "visual_eff_rank": -2.2852090590201137e-15,
+    "support_gap": -2.706168622523819e-16
+  },
+  "scale": {
+    "steps": 18.61681030485536,
+    "smoothness": 0.8534599625023187,
+    "diversity": 1005.3864811260652,
+    "efficiency": 0.048172819232956195,
+    "pause_frac": 0.010869137117220843,
+    "autocorr": 0.01075902731874261,
+    "multimodality": 5.497229048554039,
+    "visual_eff_rank": 0.41330961626306556,
+    "support_gap": 0.019572049902071707
+  },
+  "weights": {
+    "steps": 0.030322666559934718,
+    "smoothness": 0.00320247066840987,
+    "diversity": -0.010643473441650508,
+    "efficiency": -0.0031058956234240424,
+    "pause_frac": -0.000953534723279865,
+    "autocorr": 0.010455206214749274,
+    "multimodality": -0.007493757017351566,
+    "visual_eff_rank": -0.011764708809557394,
+    "support_gap": -0.02134318863703881
+  },
+  "alpha": 1.0,
+  "record": {
+    "task": "pusht",
+    "rows": 96,
+    "source": "results/pusht_scorer_rows_all.csv",
+    "target": "val_skill = 1 - MSE/MSE_identity on 40 held-out episodes",
+    "identity_mse": 0.0329834595322608,
+    "loo_r2": 0.8244,
+    "loo_rho": 0.8943,
+    "loo_r2_episode_count_only": 0.7293,
+    "permutation_p": 0.0005,
+    "holdout_r2": 0.833,
+    "holdout_rho": 0.913,
+    "holdout_p": 0.0,
+    "holdout_r2_episode_count_only": 0.7527,
+    "seed_noise_sd": 0.0103,
+    "note": "size part and property part must be reported separately; the property weights are not per-property effect sizes"
+  },
+  "attribution_warning": "per-property terms are not effect sizes: the properties are collinear at the subset level and three weights disagree in sign with their own univariate correlation"
+}
