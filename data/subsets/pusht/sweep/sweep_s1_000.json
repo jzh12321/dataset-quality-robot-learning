@@ -1,0 +1,20 @@
+{
+  "name": "sweep_s1_000",
+  "episode_ids": [
+    7,
+    26,
+    45,
+    57,
+    79,
+    85,
+    92,
+    145,
+    163,
+    175,
+    184,
+    189
+  ],
+  "direction": null,
+  "task": "pusht",
+  "num_episodes": 12
+}
